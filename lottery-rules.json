@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "title": "中国福利彩票 / 体育彩票 玩法与奖金规则配置",
+    "dataAsOf": "2026-11-29",
+    "version": "2026.11",
+    "purpose": "选号类 App 的规则引擎数据源（仅用于号码生成、注数计算、中奖模拟与开奖信息展示，不涉及任何交易）",
+    "currency": "CNY",
+    "basePricePerBet": 2,
+    "importantChanges": [
+      "2026-02-01 起（双色球第2026014期）执行新规：增设福运奖、一二等奖单期总额封顶、返奖率 50%→51%",
+      "2026-02-02 起（大乐透第26014期）执行新规：9 奖级合并为 7 奖级、奖池≥8亿固定奖上浮、一二等奖单期总额各封顶 1 亿元",
+      "2025-12 快乐8 规则修订：选九中九由固定 30 万改为浮动封顶 25 万，与选十中十共用浮动奖池，单期浮动奖总额封顶 1 亿元",
+      "2024-09-01 起执行《关于彩票兑奖与适用税法有关口径的公告》：一次中奖收入≤1万元免个税，>1万元全额按20%计征"
+    ],
+    "sources": [
+      "中国福彩网 cwl.gov.cn（双色球 2026-01-29 版规则、快乐8 2025-12-29 版规则、七乐彩、3D）",
+      "中国体彩网 lottery.gov.cn（超级大乐透、7星彩、排列3、排列5、竞彩、传统足彩）",
+      "财政部/税务总局/民政部/体育总局 2024 年彩票兑奖与适用税法公告",
+      "财政部等 12 部门公告 2018 年第 105 号（禁止擅自利用互联网销售彩票）",
+      "民政部 2025 年度责任彩票报告、国家体彩中心关于变更大乐透规则的公告（财综〔2025〕51号）"
+    ],
+    "disclaimer": "本配置仅作规则研究与工具类 App 的数据参考。彩票开奖完全随机，不存在可预测中奖的方法；规则可能随时调整，上线前须以官方最新公告复核。禁止用于任何形式的互联网售彩、代购、充值、兑付或付费预测服务。"
+  },
+
+  "compliance": {
+    "legalLotteries": ["中国福利彩票", "中国体育彩票"],
+    "internetSalesBanned": true,
+    "legalBasis": "《彩票管理条例实施细则》明确：非法彩票包括擅自利用互联网销售的福利彩票、体育彩票；财政部等 12 部门公告 2018 年第 105 号规定，未经财政部批准，任何企业或个人不得开展任何形式的互联网销售彩票相关业务。截至目前财政部未批准任何彩票机构开通互联网售彩业务。",
+    "appMustNot": [
+      "在线销售彩票、代购彩票、接受充值或投注资金",
+      "在 App 内完成下单、支付、生成有效投注凭证",
+      "提供线上兑奖、奖金提现、资金结算",
+      "宣称可预测中奖、提供所谓内幕号码/专家推荐收费服务",
+      "以高赔率、稳赚不赔、返利等话术诱导投注",
+      "向未成年人提供服务"
+    ],
+    "appMay": [
+      "本地随机/条件选号（机选、自定义过滤、胆拖复式组合）",
+      "注数与金额计算、复式/胆拖拆注",
+      "开奖结果展示、历史走势与遗漏统计（须标注为历史统计，非预测）",
+      "本地模拟中奖判定与奖金试算（明确标注为模拟）",
+      "开奖提醒、兑奖期限提醒、理性购彩提示",
+      "跳转官方渠道（中国福彩网 / 中国体彩网）查询"
+    ],
+    "requiredDisclosures": [
+      "本 App 不销售彩票，不提供任何投注、充值、兑奖服务，购彩请到线下实体店",
+      "彩票开奖为独立随机事件，历史数据不能预测未来结果",
+      "未满 18 周岁不得购买彩票及兑奖",
+      "理性购彩、量力而行；返奖率 50%~73%，数学期望为负"
+    ],
+    "taxRule": {
+      "effectiveFrom": "2024-09-01",
+      "type": "偶然所得",
+      "rate": 0.2,
+      "threshold": 10000,
+      "rule": "一次中奖收入不超过 10000 元暂免征收个人所得税；超过 10000 元的，按全额计征 20%",
+      "oneIncomeDefinition": "电脑彩票：同一人在同一期同一游戏中获得的全部奖金合并为一次中奖收入；即开型彩票：以一张彩票奖金为一次中奖收入",
+      "realNameRegistrationThreshold": 3000
+    },
+    "claimPeriodDays": 60,
+    "claimPeriodNote": "自开奖之日起 60 个自然日内兑奖，逾期视为弃奖，弃奖奖金纳入彩票公益金（七乐彩旧版规则文本写 30 天，已按《彩票管理条例》修正为 60 天）"
+  },
+
+  "fundAllocation": {
+    "note": "销售额 = 彩票奖金 + 彩票发行费 + 彩票公益金；奖金 = 当期奖金 + 调节基金",
+    "byGame": {
+      "双色球": {"prize": 0.51, "current": 0.49, "adjustment": 0.02, "issuanceFee": 0.13, "publicWelfare": 0.36},
+      "超级大乐透": {"prize": 0.51, "current": 0.49, "adjustment": 0.02, "issuanceFee": 0.13, "publicWelfare": 0.36},
+      "七乐彩": {"prize": 0.50, "current": 0.49, "adjustment": 0.01},
+      "快乐8": {"prize": 0.58, "current": 0.57, "adjustment": 0.01, "issuanceFee": 0.12, "publicWelfare": 0.30},
+      "福彩3D": {"prize": 0.53, "current": 0.52, "adjustment": 0.01, "issuanceFee": 0.13, "publicWelfare": 0.34},
+      "排列3": {"prize": 0.53, "current": 0.52, "adjustment": 0.01},
+      "排列5": {"prize": 0.50, "current": 0.49, "adjustment": 0.01},
+      "7星彩": {"prize": 0.50, "current": 0.49, "adjustment": 0.01, "issuanceFee": 0.13, "publicWelfare": 0.37},
+      "传统足彩14场": {"prize": 0.65, "current": 0.64, "adjustment": 0.01},
+      "竞彩足球": {"prize": 0.69, "current": 0.68, "adjustment": 0.01},
+      "竞彩篮球": {"prize": 0.73, "current": 0.72, "adjustment": 0.01, "issuanceFee": 0.11, "publicWelfare": 0.16},
+      "即开型（刮刮乐/顶呱刮）": {"prize": 0.65, "issuanceFee": 0.15, "publicWelfare": 0.20}
+    }
+  },
+
+  "games": [
+    {
+      "id": "ssq",
+      "name": "双色球",
+      "issuer": "福彩",
+      "category": "乐透型",
+      "status": "现行（2026-01-29 版规则，2026-02-01 起施行）",
+      "pricePerBet": 2,
+      "zones": [
+        {"key": "red", "label": "红球", "min": 1, "max": 33, "pick": 6, "color": "#d93025"},
+        {"key": "blue", "label": "蓝球", "min": 1, "max": 16, "pick": 1, "color": "#1a73e8"}
+      ],
+      "drawDays": ["周二", "周四", "周日"],
+      "drawTime": "约 21:15–21:30",
+      "salesCutoff": "开奖日 20:00",
+      "betTypes": ["单式", "红球复式", "蓝球复式", "全复式", "单式胆拖", "复式胆拖", "多倍投注"],
+      "multiplier": {"min": 2, "max": 99},
+      "maxTicketAmount": 20000,
+      "totalCombinations": 17721088,
+      "overallWinRate": 0.067095,
+      "overallWinRateWithFuYun": 0.116612,
+      "prizeTiers": [
+        {"level": "一等奖", "condition": "6红+1蓝", "type": "floating", "amount": null, "capPerBet": 10000000, "periodTotalCap": 100000000, "odds": 0.0000000564},
+        {"level": "二等奖", "condition": "6红+0蓝", "type": "floating", "amount": null, "capPerBet": 5000000, "periodTotalCap": 70000000, "odds": 0.0000008467},
+        {"level": "三等奖", "condition": "5红+1蓝", "type": "fixed", "amount": 3000, "odds": 0.00000914},
+        {"level": "四等奖", "condition": "5红+0蓝 或 4红+1蓝", "type": "fixed", "amount": 200, "odds": 0.00043423},
+        {"level": "五等奖", "condition": "4红+0蓝 或 3红+1蓝", "type": "fixed", "amount": 10, "odds": 0.00775771},
+        {"level": "六等奖", "condition": "中蓝球（0/1/2红+1蓝）", "type": "fixed", "amount": 5, "odds": 0.05889255},
+        {"level": "福运奖", "condition": "3红+0蓝", "type": "fixed", "amount": 5, "conditional": true, "odds": 0.04951728}
+      ],
+      "specialRules": {
+        "fuyunPrize": {
+          "active": false,
+          "asOf": "2026-11-29",
+          "startCondition": "奖池资金 ≥ 15 亿元自动启动",
+          "stopCondition": "某期开奖后奖池 < 3 亿元时停止",
+          "firstPeriod": "2026014期（2026-02-01）",
+          "pausedSince": "2026076期（2026-07-05）起暂停，因奖池降至 2.83 亿元",
+          "currentStatusNote": "2026-11-03（第2026126期）开奖后奖池约 10.74 亿元，仍低于 15 亿元门槛，福运奖当前未执行；App 中必须做成动态开关，不可硬编码"
+        },
+        "firstPrizeComposition": "奖池 1亿~15亿时，一等奖由两部分组成：①当期浮动奖 55% + 奖池累积（单注封顶500万）；②当期浮动奖 20%（单注封顶500万）。两部分相加使单注理论上限达 1000 万元，2026-11-03 第2026126期一等奖单注 9,014,860 元即为实例",
+        "periodCaps": "一等奖单期总额封顶 1 亿元；二等奖单期总额封顶 7000 万元。触发封顶后单注奖金 = 封顶额 ÷ 实际中出注数，超出部分转入奖池",
+        "guarantee": "一等奖低于二等奖 2 倍且低于 500 万时补足至 2 倍；二等奖低于三等奖(3000元) 2 倍时补足为 6000 元",
+        "noStacking": "每注只兑付所中最高奖级，不兼中兼得（派奖特别奖除外）；复式票按拆成的每一注单式分别计奖",
+        "riskControl": "对固定奖级实行限额赔付风险控制，当期应付奖金超过最大返奖总额时相应调低各奖级单注奖金"
+      },
+      "note": "媒体宣传口径称福运奖使整体中奖率由 6.71% 升至约 8.26%；但按现行规则的 3+0 组合数精确计算为 877,500 注，理论中奖率应为约 11.66%，两者存在口径差异，建议以官方开奖公告实际中奖注数校准"
+    },
+
+    {
+      "id": "kl8",
+      "name": "快乐8",
+      "issuer": "福彩",
+      "category": "基诺型 / 数字组合型",
+      "status": "现行（2025-12-29 版规则）",
+      "pricePerBet": 2,
+      "zones": [
+        {"key": "main", "label": "号码池", "min": 1, "max": 80, "pickMin": 1, "pickMax": 10, "color": "#e8710a"}
+      ],
+      "drawnNumbersCount": 20,
+      "drawDays": ["每日"],
+      "drawTime": "约 21:30",
+      "betTypes": ["单式", "复式", "胆拖（选二至选十）", "多倍投注"],
+      "multiplier": {"min": 2, "max": 15},
+      "maxBetsPerTicket": 10000,
+      "limitControl": "全部投注号码实行限号销售风险控制；选十玩法新增限号规则",
+      "prizeModel": "byPlayMode",
+      "playModes": [
+        {"mode": "选十", "pick": 10, "prizes": [{"match": 10, "amount": null, "type": "floating", "cap": 5000000}, {"match": 9, "amount": 8000}, {"match": 8, "amount": 720}, {"match": 7, "amount": 80}, {"match": 6, "amount": 5}, {"match": 5, "amount": 3}, {"match": 0, "amount": 2}]},
+        {"mode": "选九", "pick": 9, "prizes": [{"match": 9, "amount": null, "type": "floating", "cap": 250000}, {"match": 8, "amount": 2000}, {"match": 7, "amount": 225}, {"match": 6, "amount": 22}, {"match": 5, "amount": 5}, {"match": 4, "amount": 3}, {"match": 0, "amount": 2}]},
+        {"mode": "选八", "pick": 8, "prizes": [{"match": 8, "amount": 50000}, {"match": 7, "amount": 800}, {"match": 6, "amount": 80}, {"match": 5, "amount": 10}, {"match": 4, "amount": 3}, {"match": 0, "amount": 2}]},
+        {"mode": "选七", "pick": 7, "prizes": [{"match": 7, "amount": 8500}, {"match": 6, "amount": 300}, {"match": 5, "amount": 30}, {"match": 4, "amount": 4}, {"match": 0, "amount": 2}]},
+        {"mode": "选六", "pick": 6, "prizes": [{"match": 6, "amount": 2880}, {"match": 5, "amount": 30}, {"match": 4, "amount": 10}, {"match": 3, "amount": 3}]},
+        {"mode": "选五", "pick": 5, "prizes": [{"match": 5, "amount": 1000}, {"match": 4, "amount": 20}, {"match": 3, "amount": 3}]},
+        {"mode": "选四", "pick": 4, "prizes": [{"match": 4, "amount": 93}, {"match": 3, "amount": 5}, {"match": 2, "amount": 3}]},
+        {"mode": "选三", "pick": 3, "prizes": [{"match": 3, "amount": 52}, {"match": 2, "amount": 3}]},
+        {"mode": "选二", "pick": 2, "prizes": [{"match": 2, "amount": 19}]},
+        {"mode": "选一", "pick": 1, "prizes": [{"match": 1, "amount": 4.5}]}
+      ],
+      "winRatesByMode": {"选一": 0.25, "选二": 0.060127, "选三": 0.152629, "选四": 0.258947, "选五": 0.096672, "选六": 0.161582, "选七": 0.183160, "选八": 0.190604, "选九": 0.216799, "选十": 0.110451},
+      "specialRules": {
+        "feature": "全中大奖、不全中有奖、全不中也可能有奖（选七至选十命中 0 个也返 2 元）",
+        "floatingPool": "选九中九与选十中十共用浮动奖池；单注封顶分别为 25 万 / 500 万；单期浮动奖总奖金封顶 1 亿元；奖池超 2 亿元部分转入调节基金",
+        "guarantee": "选九中九低于选九中八(2000元) 2 倍、选十中十低于选十中九(8000元) 2 倍时由调节基金补足；保底与总额封顶同时触发时优先保证封顶",
+        "pools": "设两个奖池：选一至选八固定奖奖池、选九选十浮动奖奖池",
+        "noStacking": "每注只有一次中奖机会，不兼中兼得"
+      },
+      "note": "2025-08 前旧规则中 选九中九为固定 30 万、选一中一 4.6 元、选七中七 1 万等，均为历史版本，不可混用"
+    },
+
+    {
+      "id": "fc3d",
+      "name": "福彩3D",
+      "issuer": "福彩",
+      "category": "数字型 / 排列型",
+      "status": "现行",
+      "pricePerBet": 2,
+      "zones": [{"key": "digits", "label": "百位/十位/个位", "min": 0, "max": 9, "positions": 3, "color": "#9334e6"}],
+      "drawDays": ["每日"],
+      "betTypes": ["单选", "组选3", "组选6", "1D", "猜1D", "2D", "猜2D", "通选", "和数", "包选", "猜大小", "猜三同", "拖拉机", "猜奇偶"],
+      "betTypesCount": 13,
+      "limitControl": "我国首款实行限号销售的数字型彩票；固定奖金制，单号码投注量达额度即停售",
+      "prizeTiers": [
+        {"level": "单选", "condition": "三位数字与顺序全对", "amount": 1040, "odds": 0.001},
+        {"level": "组选3", "condition": "开奖号为对子，数字对顺序不限（3种排列）", "amount": 346, "odds": 0.003},
+        {"level": "组选6", "condition": "开奖号三位全异，数字对顺序不限（6种排列）", "amount": 173, "odds": 0.006},
+        {"level": "1D", "condition": "猜中指定一位", "amount": 10},
+        {"level": "2D", "condition": "猜中指定两位", "amount": 104},
+        {"level": "通选1", "condition": "三位全同", "amount": 470},
+        {"level": "通选2", "condition": "两位相同", "amount": 21},
+        {"level": "和数0/27", "amount": 1040},
+        {"level": "和数1/26", "amount": 345},
+        {"level": "和数2/25", "amount": 172},
+        {"level": "和数3/24", "amount": 104},
+        {"level": "和数4/23", "amount": 69},
+        {"level": "和数5/22", "amount": 49},
+        {"level": "和数6/21", "amount": 37},
+        {"level": "和数7/20", "amount": 29},
+        {"level": "和数8/19", "amount": 23},
+        {"level": "和数9/18", "amount": 19},
+        {"level": "和数10/17", "amount": 16},
+        {"level": "和数11/16", "amount": 15},
+        {"level": "和数12/15", "amount": 15},
+        {"level": "和数13/14", "amount": 14},
+        {"level": "包选3全中", "amount": 693},
+        {"level": "包选3组中", "amount": 173},
+        {"level": "包选6全中", "amount": 606},
+        {"level": "包选6组中", "amount": 86},
+        {"level": "猜三同", "amount": 104},
+        {"level": "拖拉机", "amount": 65},
+        {"level": "猜奇偶", "amount": 8},
+        {"level": "猜大小", "amount": 6}
+      ],
+      "note": "派奖期间各省会临时上调单选/组选奖金（如河南单选 1400 元、组选3 480 元、组选6 240 元），App 需支持省级派奖参数覆盖"
+    },
+
+    {
+      "id": "qlc",
+      "name": "七乐彩",
+      "issuer": "福彩",
+      "category": "乐透型（30选7）",
+      "status": "现行（2021-11 版，2024-09-01 废止第28条个税条款）",
+      "pricePerBet": 2,
+      "zones": [{"key": "main", "label": "基本号", "min": 1, "max": 30, "pick": 7, "color": "#0f9d58"}],
+      "drawnNumbersCount": 7,
+      "specialNumberCount": 1,
+      "drawDays": ["周一", "周三", "周五"],
+      "betTypes": ["单式", "复式（8–16个号）", "胆拖（1–6个胆码）", "多倍投注"],
+      "totalCombinations": 2035800,
+      "overallWinRate": 0.033137,
+      "prizeTiers": [
+        {"level": "一等奖", "condition": "7个基本号全中", "type": "floating", "share": 0.70, "capPerBet": 5000000, "odds": 0.000000491},
+        {"level": "二等奖", "condition": "6个基本号 + 特别号", "type": "floating", "share": 0.10, "odds": 0.000003438},
+        {"level": "三等奖", "condition": "6个基本号", "type": "floating", "share": 0.20, "odds": 0.00007565},
+        {"level": "四等奖", "condition": "5个基本号 + 特别号", "type": "fixed", "amount": 200, "odds": 0.00022694},
+        {"level": "五等奖", "condition": "5个基本号", "type": "fixed", "amount": 50, "odds": 0.00238285},
+        {"level": "六等奖", "condition": "4个基本号 + 特别号", "type": "fixed", "amount": 10, "odds": 0.00397141},
+        {"level": "七等奖", "condition": "4个基本号", "type": "fixed", "amount": 5, "odds": 0.02647608}
+      ],
+      "specialRules": {
+        "floatingPool": "高奖等奖金 = 当期奖金 − 低奖等奖金；一二三等奖按 70%/10%/20% 分配，按中奖注数均分",
+        "guarantee": "高奖等单注低于次奖等 2 倍时由调节基金补足",
+        "note": "旧规则文本写兑奖期 30 天，页面注释已按《彩票管理条例》修正为 60 天"
+      }
+    },
+
+    {
+      "id": "ggl",
+      "name": "刮刮乐（即开型福彩）",
+      "issuer": "福彩",
+      "category": "即开型",
+      "pricePerBet": null,
+      "faceValues": [2, 3, 5, 10, 20],
+      "returnRate": 0.65,
+      "prizeModel": "perTicketProduct",
+      "note": "每款票独立设奖级（通常 6–10 个奖级），头奖从数千元到上百万元不等，中奖面约 20%–53%；即开即兑、不记名不挂失。选号 App 不适用（无选号环节），仅可做开奖/中奖信息展示"
+    },
+
+    {
+      "id": "dlt",
+      "name": "超级大乐透",
+      "issuer": "体彩",
+      "category": "乐透型",
+      "status": "现行（2026-02-02 起，第26014期，财综〔2025〕51号）",
+      "pricePerBet": 2,
+      "appendPerBet": 1,
+      "appendNote": "追加投注仅参与一、二等奖浮动奖分配，追加部分为基本投注单注奖金的 80%，合计 1.8 倍",
+      "zones": [
+        {"key": "front", "label": "前区", "min": 1, "max": 35, "pick": 5, "color": "#d93025"},
+        {"key": "back", "label": "后区", "min": 1, "max": 12, "pick": 2, "color": "#1a73e8"}
+      ],
+      "drawDays": ["周一", "周三", "周六"],
+      "drawTime": "约 21:25",
+      "betTypes": ["单式", "前区复式", "后区复式", "双区复式", "前区胆拖", "后区胆拖", "双区胆拖", "追加投注", "多倍投注"],
+      "multiplier": {"min": 2, "max": 99},
+      "maxTicketAmount": {"basic": 20000, "basicPlusAppend": 30000},
+      "totalCombinations": 21425712,
+      "overallWinRate": 0.066705,
+      "prizeTiers": [
+        {"level": "一等奖", "condition": "5+2", "type": "floating", "amount": null, "capPerBetBasic": 10000000, "capPerBetAppend": 18000000, "periodTotalCap": 100000000, "odds": 0.0000000467},
+        {"level": "二等奖", "condition": "5+1", "type": "floating", "amount": null, "capPerBet": 5000000, "periodTotalCap": 100000000, "odds": 0.000000933},
+        {"level": "三等奖", "condition": "5+0 或 4+2", "type": "fixed", "amountBelow8Yi": 5000, "amountAbove8Yi": 6666, "odds": 0.00000910},
+        {"level": "四等奖", "condition": "4+1", "type": "fixed", "amountBelow8Yi": 300, "amountAbove8Yi": 380, "odds": 0.00014002},
+        {"level": "五等奖", "condition": "4+0 或 3+2", "type": "fixed", "amountBelow8Yi": 150, "amountAbove8Yi": 200, "odds": 0.00051807},
+        {"level": "六等奖", "condition": "3+1 或 2+2", "type": "fixed", "amountBelow8Yi": 15, "amountAbove8Yi": 18, "odds": 0.00595546},
+        {"level": "七等奖", "condition": "3+0 / 2+1 / 1+2 / 0+2", "type": "fixed", "amountBelow8Yi": 5, "amountAbove8Yi": 7, "odds": 0.06008113}
+      ],
+      "specialRules": {
+        "poolThreshold": 800000000,
+        "poolThresholdEffect": "奖池 ≥ 8 亿元时，三至七等奖单注奖金上浮 20%–40%，且二等奖计提比例由 22% 提高到 40%",
+        "append": "追加投注仅参与一、二等奖（浮动奖）分配，追加部分单注奖金 = 基本投注对应单注奖金 × 80%，合计为 1.8 倍",
+        "periodCaps": "一等奖、二等奖所有中奖注数（含追加）单期奖金总额各封顶 1 亿元，按注均分，超出部分滚入奖池",
+        "levelMerge": "13 个中奖条件不变，9 个奖级合并为 7 个：5+0 与 4+2 并入三等奖；4+0 与 3+2 并入五等奖",
+        "oldRule": "旧规则 9 奖级：三等奖 1 万、四等奖 3000、五等奖 300、六等奖 200、七等奖 100、八等奖 15、九等奖 5 元；无单期总额封顶，历史上出现过 4.97 亿元级巨奖",
+        "noStacking": "每注只兑付所中最高奖级，不兼中兼得"
+      }
+    },
+
+    {
+      "id": "pl3",
+      "name": "排列3",
+      "issuer": "体彩",
+      "category": "数字型 / 排列型",
+      "pricePerBet": 2,
+      "zones": [{"key": "digits", "label": "百位/十位/个位", "min": 0, "max": 9, "positions": 3}],
+      "drawDays": ["每日"],
+      "drawTime": "约 21:25",
+      "salesCutoff": "开奖日 21:00",
+      "drawSource": "取当期排列5开奖号码的前三位",
+      "multiplier": {"min": 2, "max": 99},
+      "maxTicketAmount": 20000,
+      "limitControl": "限号销售",
+      "prizeTiers": [
+        {"level": "直选", "condition": "三位数字与顺序全对", "amount": 1040, "odds": 0.001},
+        {"level": "组选3", "condition": "开奖号为对子，数字对顺序不限", "amount": 346, "odds": 0.003},
+        {"level": "组选6", "condition": "开奖号三位全异，数字对顺序不限", "amount": 173, "odds": 0.006}
+      ]
+    },
+
+    {
+      "id": "pl5",
+      "name": "排列5",
+      "issuer": "体彩",
+      "category": "数字型 / 排列型",
+      "pricePerBet": 2,
+      "zones": [{"key": "digits", "label": "5位数字", "min": 0, "max": 9, "positions": 5}],
+      "drawDays": ["每日"],
+      "drawTime": "约 21:25",
+      "salesCutoff": "开奖日 21:00",
+      "multiplier": {"min": 2, "max": 99},
+      "maxTicketAmount": 20000,
+      "totalCombinations": 100000,
+      "prizeTiers": [
+        {"level": "一等奖", "condition": "5位数字与顺序全对", "type": "fixed", "amount": 100000, "odds": 0.00001}
+      ],
+      "specialRules": {
+        "riskControl": "适用《中国体育彩票排列5游戏风险控制办法》，中奖注数过多触发风险控制时单注奖金可能调整；2024 年曾多次出现奖池清零",
+        "betTypes": ["直选单式", "直选定位复式", "直选组合复式（五不同/二同/三同/两组二同/四同/三同二同）"]
+      }
+    },
+
+    {
+      "id": "qxc",
+      "name": "7星彩",
+      "issuer": "体彩",
+      "category": "数字型（6+1 对位）",
+      "status": "现行（2020-10-11 起新规则）",
+      "pricePerBet": 2,
+      "zones": [
+        {"key": "front", "label": "前六位", "min": 0, "max": 9, "positions": 6},
+        {"key": "special", "label": "特别号（第7位）", "min": 0, "max": 14, "positions": 1}
+      ],
+      "drawDays": ["周二", "周五", "周日"],
+      "betTypes": ["单式", "前六位复式", "最后一位复式", "全复式", "定位复式", "多倍投注"],
+      "multiplier": {"min": 2, "max": 99},
+      "maxTicketAmount": 20000,
+      "totalCombinations": 15000000,
+      "overallWinRate": 0.081460,
+      "prizeTiers": [
+        {"level": "一等奖", "condition": "6+1 全部对位", "type": "floating", "share": 0.90, "capPerBet": 5000000, "odds": 0.0000000667},
+        {"level": "二等奖", "condition": "6+0", "type": "floating", "share": 0.10, "odds": 0.000000933},
+        {"level": "三等奖", "condition": "5+1", "type": "fixed", "amount": 3000, "odds": 0.00000360},
+        {"level": "四等奖", "condition": "5+0 或 4+1", "type": "fixed", "amount": 500, "odds": 0.00013140},
+        {"level": "五等奖", "condition": "4+0 或 3+1", "type": "fixed", "amount": 30, "odds": 0.00210600},
+        {"level": "六等奖", "condition": "3+0 / 2+1 / 1+1 / 0+1", "type": "fixed", "amount": 5, "odds": 0.07921800}
+      ],
+      "specialRules": {
+        "keyChange": "由旧规则「连续对位」改为「只需对位、无需连续」，中奖条件由 6 个扩展到 11 个；仅中特别号 1 个数字即中 5 元",
+        "poolInversion": "奖池资金达到较高门槛时一、二等奖奖金分配比例倒置（官方资料存在 8000 万元与 3 亿元两种口径，须以中国体彩网最新公告为准）"
+      }
+    },
+
+    {
+      "id": "jczq",
+      "name": "竞彩足球",
+      "issuer": "体彩",
+      "category": "竞猜型（赛事）",
+      "pricePerBet": 2,
+      "playMethods": ["胜平负（含让球胜平负）", "比分（31种选项）", "总进球数（0–7+）", "半全场胜平负（9种）", "混合过关"],
+      "betTypes": ["单场投注", "过关投注（2串1 至 6串1 等）", "单式", "复式", "多倍投注"],
+      "multiplier": {"min": 2, "max": 99},
+      "returnRate": 0.69,
+      "prizeModel": "oddsBased",
+      "prizeRules": {
+        "singleMatch": "单场投注为浮动奖金 = 该场单场投注总金额 ÷ 该场中奖彩票总投注额 × 68%，单注最高 10 万元",
+        "parlay": "过关投注为固定奖金，以完成投注时刻锁定的赔率为准（不随其后调整）；奖金 = 各场赔率连乘 × 2元 × 倍数",
+        "parlayCaps": {"2-3关": 200000, "4-5关": 500000, "6关": 1000000},
+        "minimumPayout": "单注奖金不足 2 元补足至 2 元，从调节基金支出"
+      },
+      "note": "开奖以实际比赛结果（90分钟含补时）为依据，不受其后更改影响；兑奖期 60 天，自彩票上全部比赛开奖后次日起算"
+    },
+
+    {
+      "id": "jclq",
+      "name": "竞彩篮球",
+      "issuer": "体彩",
+      "category": "竞猜型（赛事）",
+      "pricePerBet": 2,
+      "playMethods": ["胜负", "让分胜负", "大小分", "胜分差（主/客 1-5、6-10、11-15、16-20、21-25、26+ 共12项）"],
+      "betTypes": ["单场投注", "过关投注", "单式", "复式", "多倍投注"],
+      "returnRate": 0.73,
+      "prizeModel": "fixedOdds",
+      "prizeRules": {
+        "formula": "奖金 = 所选场次赔率连乘 × 2元 × 倍数",
+        "caps": {"2-3关": 200000, "4-5关": 500000, "6关": 1000000},
+        "note": "含加时赛结果；单场投注预设让分数/总分数固定，过关投注中预设值销售过程中可能调整，以完成投注时刻为准"
+      }
+    },
+
+    {
+      "id": "ctzc",
+      "name": "传统足彩",
+      "issuer": "体彩",
+      "category": "竞猜型（奖池均分）",
+      "pricePerBet": 2,
+      "returnRate": 0.65,
+      "subGames": [
+        {"name": "14场胜负", "rule": "竞猜指定14场比赛90分钟（含补时）胜平负", "levels": 2, "first": "猜中14场", "second": "猜中13场", "split": {"first": 0.70, "second": 0.30}, "cap": 5000000},
+        {"name": "任选9", "rule": "从14场中任选9场竞猜", "levels": 1, "cap": 5000000},
+        {"name": "6场半全场", "rule": "猜6场各自上半场与全场结果", "levels": 1, "cap": 5000000},
+        {"name": "4场进球", "rule": "猜4场共8支球队各自全场进球数（0/1/2/3+）", "levels": 1, "cap": 5000000}
+      ],
+      "specialRules": {"pool": "全国共用一个奖池，所有中奖者均分；浮动奖，单注封顶 500 万元", "typicalPayout": "14场一等奖单注常在数万至数十万元区间波动，二等奖常仅数千元"}
+    },
+
+    {
+      "id": "dgg",
+      "name": "顶呱刮（即开型体彩）",
+      "issuer": "体彩",
+      "category": "即开型",
+      "faceValues": [2, 3, 5, 10, 20, 30, 50],
+      "returnRate": 0.65,
+      "prizeModel": "perTicketProduct",
+      "note": "2008 年上市，300 余款产品、十余种玩法；每款一般设 9–10 个奖级，中奖面多在 20%–40%。10 元票头奖常见 25 万元，20 元票可达 100 万元。选号 App 不适用"
+    }
+  ],
+
+  "engineHints": {
+    "combination": "C(n,k) = n!/(k!(n-k)!)，建议用迭代乘法避免溢出",
+    "betCountFormulas": {
+      "乐透复式": "∏ C(该区所选号码数, 该区应抽个数)；如双色球 8红+3蓝 = C(8,6)×C(3,1) = 84 注",
+      "乐透胆拖": "∏ C(拖码数, 应抽个数 − 胆码数)；如双色球 3胆5拖 = C(5,3) = 10 注",
+      "数字型定位复式": "∏ 各位置选号个数；如 7星彩每位选2号 = 2^6×1 = 64 注",
+      "快乐8复式": "C(所选号码数, 玩法选号个数)；如选五选8个号 = C(8,5) = 56 注",
+      "投注金额": "注数 × 每注单价(2元) × 倍数；大乐透追加再 × 1.5"
+    },
+    "prizeJudgement": "按奖级从高到低逐一匹配，命中即返回该奖级并停止（不兼中兼得）；复式/胆拖先拆成单式注逐注判定后累加",
+    "dynamicParams": ["奖池余额（决定大乐透固定奖档位、双色球福运奖开关、双色球一等奖分档）", "当期销售额与中奖注数（决定浮动奖）", "派奖活动参数（临时上调固定奖）", "限号/限额赔付状态"],
+    "ruleVersioning": "所有规则必须带 effectiveFrom 字段并按期号生效；历史开奖查询与模拟须使用对应期号的规则版本，不可用现行规则回算历史"
+  }
+}

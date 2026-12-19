@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中国福彩 · 体彩体系深度研究报告 | 选号 App 设计指南</title>
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#faf9f6; --line:#e3e0d9;
+  --ink:#1c1b19; --ink-2:#4a4741; --ink-3:#7a756c;
+  --red:#b3272d; --red-soft:#fbecec; --blue:#1f4e79; --blue-soft:#eaf1f8;
+  --green:#1c7a4a; --green-soft:#e9f5ee; --amber:#a5610a; --amber-soft:#fdf2e2;
+  --purple:#6b3fa0; --purple-soft:#f2ecfa;
+  --shadow:0 1px 2px rgba(28,27,25,.04),0 8px 28px rgba(28,27,25,.05);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;
+  font-size:15px;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+
+/* ---------- top nav ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(246,245,242,.92);
+  backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
+.topbar .inner{max-width:1120px;margin:0 auto;padding:11px 28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:14px;letter-spacing:.02em;white-space:nowrap;color:var(--red)}
+.brand span{color:var(--ink-3);font-weight:400;margin-left:8px;font-size:12px}
+.navlinks{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.navlinks a{color:var(--ink-2)}
+.navlinks a:hover{color:var(--red);text-decoration:none}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(135deg,#fff 0%,#faf7f3 100%);border-bottom:1px solid var(--line);padding:56px 0 44px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;
+  color:var(--red);border:1px solid #ecd2d2;background:var(--red-soft);padding:5px 12px;border-radius:100px;font-weight:600}
+h1{font-size:38px;line-height:1.28;margin:20px 0 12px;letter-spacing:-.02em;font-weight:750}
+h1 small{display:block;font-size:18px;font-weight:500;color:var(--ink-2);margin-top:10px;letter-spacing:0}
+.lede{font-size:15.5px;color:var(--ink-2);max-width:820px;margin:0 0 22px}
+.metarow{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px}
+.metarow span{background:var(--surface);border:1px solid var(--line);padding:5px 11px;border-radius:8px;color:var(--ink-2)}
+.metarow b{color:var(--ink);font-weight:600}
+
+/* ---------- section ---------- */
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sec-num{font-size:12px;font-weight:700;color:var(--red);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+h2{font-size:25px;margin:0;letter-spacing:-.01em;font-weight:700}
+.sec-sub{color:var(--ink-3);font-size:13.5px;margin:6px 0 26px}
+h3{font-size:18px;margin:30px 0 12px;font-weight:700;letter-spacing:-.01em}
+h4{font-size:15px;margin:20px 0 8px;font-weight:650}
+p{margin:0 0 12px}
+
+/* ---------- cards / grids ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:26px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;box-shadow:var(--shadow)}
+.kpi .v{font-size:26px;font-weight:750;letter-spacing:-.03em;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12.5px;color:var(--ink-3);margin-top:5px}
+.kpi.red .v{color:var(--red)} .kpi.blue .v{color:var(--blue)}
+.kpi.green .v{color:var(--green)} .kpi.amber .v{color:var(--amber)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.card h4{margin-top:0}
+.card p:last-child{margin-bottom:0}
+
+/* ---------- callouts ---------- */
+.callout{border-radius:var(--radius);padding:18px 20px;margin:18px 0;border:1px solid;
+  display:flex;gap:14px;align-items:flex-start}
+.callout .ic{font-size:18px;line-height:1.4;flex:0 0 auto;font-weight:700}
+.callout .bd{font-size:14px;line-height:1.72}
+.callout .bd b{font-weight:700}
+.callout.danger{background:var(--red-soft);border-color:#e9c9c9;color:#6d1a1e}
+.callout.danger .ic{color:var(--red)}
+.callout.info{background:var(--blue-soft);border-color:#cfdeee;color:#163b5c}
+.callout.info .ic{color:var(--blue)}
+.callout.warn{background:var(--amber-soft);border-color:#edd9b8;color:#6b4008}
+.callout.warn .ic{color:var(--amber)}
+.callout.ok{background:var(--green-soft);border-color:#c9e5d5;color:#145a37}
+.callout.ok .ic{color:var(--green)}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;margin:14px 0 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid #eeeae3;vertical-align:top}
+thead th{background:var(--surface-2);font-weight:650;color:var(--ink-2);font-size:12.5px;white-space:nowrap;
+  position:sticky;top:0;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fcfbf8}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.hl{font-weight:650;color:var(--red)}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;font-weight:600;white-space:nowrap}
+.tag.fx{background:var(--blue-soft);color:var(--blue)}
+.tag.fl{background:var(--red-soft);color:var(--red)}
+.tag.fc{background:var(--green-soft);color:var(--green)}
+.tag.gy{background:#eeece7;color:var(--ink-2)}
+.tag.pp{background:var(--purple-soft);color:var(--purple)}
+
+/* ---------- game block ---------- */
+.game{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin:20px 0;overflow:hidden}
+.game>.hd{padding:18px 22px;border-bottom:1px solid var(--line);background:var(--surface-2);
+  display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.game .gname{font-size:19px;font-weight:750;letter-spacing:-.01em}
+.game .gname .issuer{font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px;margin-left:9px;vertical-align:middle}
+.issuer.fc{background:var(--red-soft);color:var(--red)}
+.issuer.tc{background:var(--blue-soft);color:var(--blue)}
+.game .gmeta{font-size:12.5px;color:var(--ink-3);margin-top:5px;width:100%}
+.game .bd{padding:20px 22px}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+.badge{font-size:11.5px;border:1px solid var(--line);background:#fff;color:var(--ink-2);padding:3px 9px;border-radius:100px;white-space:nowrap}
+
+/* ---------- number balls ---------- */
+.balls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 16px}
+.ball{width:31px;height:31px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#fff;box-shadow:inset 0 -2px 4px rgba(0,0,0,.14)}
+.ball.r{background:linear-gradient(160deg,#d94a4f,#a51f25)}
+.ball.b{background:linear-gradient(160deg,#3a83c9,#17518c)}
+.ball.o{background:linear-gradient(160deg,#f0a33e,#c46f10)}
+.ball.g{background:linear-gradient(160deg,#3ea46c,#13703f)}
+.ball.p{background:linear-gradient(160deg,#9a6bc7,#643a99)}
+.ball.dig{background:linear-gradient(160deg,#5c5a55,#2e2d2a);border-radius:8px;width:28px;height:30px}
+.zonelab{font-size:12px;color:var(--ink-3);margin-right:2px}
+.zone-sep{width:1px;height:24px;background:var(--line);margin:0 6px}
+
+/* ---------- bar chart ---------- */
+.bars{margin:16px 0}
+.bar-row{display:grid;grid-template-columns:150px 1fr 88px;gap:12px;align-items:center;margin:7px 0;font-size:12.5px}
+.bar-row .lb{color:var(--ink-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{background:#eeece7;border-radius:5px;height:16px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#c94146,#8e1f24)}
+.bar-fill.blue{background:linear-gradient(90deg,#3a7db8,#1c4a76)}
+.bar-fill.green{background:linear-gradient(90deg,#3ea46c,#1c7a4a)}
+.bar-row .vl{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:12px}
+
+/* ---------- timeline ---------- */
+.timeline{border-left:2px solid #e0dcd3;margin:18px 0 18px 8px;padding-left:22px}
+.tl-item{position:relative;margin-bottom:20px}
+.tl-item:before{content:"";position:absolute;left:-28px;top:7px;width:10px;height:10px;border-radius:50%;
+  background:var(--red);border:2px solid #fff;box-shadow:0 0 0 2px #e6c9c9}
+.tl-item .d{font-size:12px;color:var(--red);font-weight:700;letter-spacing:.03em}
+.tl-item .t{font-weight:650;font-size:14.5px;margin:2px 0 3px}
+.tl-item .x{font-size:13px;color:var(--ink-2)}
+
+/* ---------- code ---------- */
+pre{background:#f7f6f2;border:1px solid var(--line);border-radius:10px;padding:16px 18px;overflow-x:auto;
+  font-family:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:12.5px;line-height:1.7;color:#2f2d29;margin:12px 0}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12.5px;background:#f0eee8;padding:1px 5px;border-radius:4px;color:#8a2b30}
+pre code{background:none;padding:0;color:inherit}
+.cmt{color:#8a867c}
+
+/* ---------- misc ---------- */
+ul,ol{margin:8px 0 14px;padding-left:22px}
+li{margin:5px 0}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.pill{font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 11px}
+.pill b{color:var(--red)}
+.foot{padding:34px 0 50px;font-size:12.5px;color:var(--ink-3)}
+.foot a{color:var(--ink-2)}
+.src-list{font-size:12.5px;color:var(--ink-2);columns:2;column-gap:32px}
+.src-list li{break-inside:avoid;margin-bottom:7px}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow);margin:24px 0}
+.toc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 22px;font-size:13.5px;margin-top:10px}
+.toc-grid a{color:var(--ink-2);display:block;padding:3px 0}
+.toc-grid a:hover{color:var(--red)}
+.toc-grid b{color:var(--red);font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.legend{font-size:12px;color:var(--ink-3);margin-top:-8px;margin-bottom:16px}
+hr.soft{border:none;border-top:1px solid var(--line);margin:26px 0}
+.small{font-size:12.5px;color:var(--ink-3)}
+.strong-red{color:var(--red);font-weight:650}
+
+@media(max-width:860px){
+  .kpis,.grid2,.grid3,.toc-grid{grid-template-columns:1fr 1fr}
+  h1{font-size:29px}
+  .bar-row{grid-template-columns:110px 1fr 76px}
+  .src-list{columns:1}
+}
+@media(max-width:560px){
+  .kpis,.grid2,.grid3,.toc-grid{grid-template-columns:1fr}
+  .wrap{padding:0 16px}
+  h1{font-size:25px}
+  .game>.bd,.game>.hd{padding:16px}
+}
+@media print{
+  .topbar{display:none} body{background:#fff} .game,.card,.tw,.toc{box-shadow:none;break-inside:avoid}
+  section{padding:22px 0} h1{font-size:28px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="inner">
+    <div class="brand">彩票体系深度研究 <span>选号 App 设计指南 · 2026.11</span></div>
+    <div class="navlinks">
+      <a href="#s0">摘要</a><a href="#s1">合规红线</a><a href="#s2">体系全景</a>
+      <a href="#s3">福彩</a><a href="#s4">体彩</a><a href="#s5">2026新规</a>
+      <a href="#s6">横向对照</a><a href="#s7">App 设计</a><a href="#s8">附录</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">深度研究 · 官方规则逐条校核 · 含 2026 年重大新规</div>
+    <h1>中国福利彩票 · 体育彩票体系深度研究报告
+      <small>玩法规则 / 奖级与中奖金额 / 中奖概率 / 面向选号 App 的数据模型与合规设计</small></h1>
+    <p class="lede">本报告以中国福彩网、中国体彩网现行游戏规则正文及财政部公告为依据，系统梳理两大发行体系下 13 类主要彩票的号码结构、投注方式、奖级奖金与中奖概率，并重点校核 2025–2026 年三次重大规则变更，最终给出一套可直接用于选号类 App 的结构化规则配置与规则引擎设计建议。</p>
+    <div class="metarow">
+      <span>数据时点 <b>2026-11-29</b></span>
+      <span>覆盖彩种 <b>13 类</b></span>
+      <span>官方规则 <b>逐条校核</b></span>
+      <span>概率计算 <b>组合数学精确值</b></span>
+      <span>附带交付 <b>lottery-rules.json</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 0 摘要 ============ -->
+<section id="s0">
+  <div class="sec-head"><span class="sec-num">00</span><h2>核心结论</h2></div>
+  <p class="sec-sub">先看这六条，再决定 App 怎么做。</p>
+
+  <div class="kpis">
+    <div class="kpi red"><div class="v">2 / 4 / 13</div><div class="l">两大发行机构 · 四大玩法类型 · 13 类主要彩种</div></div>
+    <div class="kpi blue"><div class="v">2026.02</div><div class="l">双色球与大乐透同步启用近 30 年最大一次规则调整</div></div>
+    <div class="kpi amber"><div class="v">1 亿元</div><div class="l">一等奖单期派奖总额封顶，亿元级巨奖基本消失</div></div>
+    <div class="kpi green"><div class="v">50%–73%</div><div class="l">各彩种返奖率区间，数学期望恒为负</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>① 规则不是静态的，必须版本化</h4>
+      <p>2025 年 12 月快乐 8 改浮动奖，2026 年 2 月双色球与大乐透同时改奖级、封顶与固定奖金额。同一彩种在不同期号适用不同规则。<strong>App 的规则配置必须带 <code>effectiveFrom</code> 与期号区间</strong>，绝不能用现行规则回算历史开奖。</p>
+    </div>
+    <div class="card">
+      <h4>② 奖金是"动态的"，不能只存一张静态表</h4>
+      <p>浮动奖取决于销售额、中奖注数与奖池；大乐透三至七等奖取决于奖池是否 ≥8 亿元；双色球福运奖取决于奖池是否 ≥15 亿元。这些必须做成<strong>运行时参数</strong>而非硬编码。</p>
+    </div>
+    <div class="card">
+      <h4>③ 合规是产品第一约束</h4>
+      <p>财政部至今<strong>未批准任何机构开通互联网售彩</strong>。App 只要涉及下单、支付、充值、兑付、资金结算即属违法。可行定位只有一个：<strong>纯本地选号与信息工具</strong>。</p>
+    </div>
+    <div class="card">
+      <h4>④ "预测"是虚假命题，也是法律风险</h4>
+      <p>开奖为独立随机事件。宣称可预测、提供"内幕号码"、收费专家推荐，既不符合数学事实，也易被认定为诈骗或非法经营。历史走势只能作为<strong>统计展示</strong>。</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="ic">!</div>
+    <div class="bd"><b>本报告的定位边界：</b>它是规则与机制的研究整理，用于支撑工具类 App 的选号、算注、模拟兑奖与开奖信息展示，<b>不构成任何投注建议，也不得用于任何形式的彩票销售</b>。彩票开奖完全随机，不存在可预测中奖的方法。</div>
+  </div>
+
+  <div class="toc">
+    <b>目录导航</b>
+    <div class="toc-grid">
+      <a href="#s1"><b>01</b> 合规边界与法律红线</a>
+      <a href="#s2"><b>02</b> 彩票体系全景与资金结构</a>
+      <a href="#s3"><b>03</b> 福彩彩种逐个体详解</a>
+      <a href="#s4"><b>04</b> 体彩彩种逐个体详解</a>
+      <a href="#s5"><b>05</b> 2025–2026 规则变更专题</a>
+      <a href="#s6"><b>06</b> 横向对照与中奖概率</a>
+      <a href="#s7"><b>07</b> 选号 App 设计指南</a>
+      <a href="#s8"><b>08</b> 资料来源与存疑口径</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 1 合规 ============ -->
+<section id="s1">
+  <div class="sec-head"><span class="sec-num">01</span><h2>合规边界与法律红线</h2></div>
+  <p class="sec-sub">这一章建议放在产品设计文档的第一页 —— 它决定 App 能做什么、不能做什么。</p>
+
+  <div class="callout danger">
+    <div class="ic">⛔</div>
+    <div class="bd"><b>所有网上购彩 App 都属于非法。</b>《彩票管理条例实施细则》明确：非法彩票包括擅自利用互联网销售的福利彩票、体育彩票。财政部等 12 部门公告 2018 年第 105 号规定：未经财政部批准，福利彩票和体育彩票机构及其代销者不得以任何形式擅自利用互联网销售彩票，<b>任何企业或个人不得开展任何形式的互联网销售彩票相关业务</b>。截至目前，财政部尚未批准任何彩票机构开通互联网售彩业务。线下实体彩票店是唯一正规购彩渠道。</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" style="border-color:#e9c9c9;background:#fffbfa">
+      <h4 style="color:var(--red)">✕ 绝对不可做</h4>
+      <ul>
+        <li>在线销售 / 代购彩票，接受充值、投注资金</li>
+        <li>在 App 内下单、支付、生成有效投注凭证</li>
+        <li>线上兑奖、奖金提现、资金结算、代扣代缴</li>
+        <li>"预测中奖""内部号码""专家带单"等收费服务</li>
+        <li>高赔率、稳赚不赔、返利、充值优惠等诱导话术</li>
+        <li>为线下投注站提供线上下单接单</li>
+        <li>向未成年人提供购彩相关服务</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:#c9e5d5;background:#fbfffc">
+      <h4 style="color:var(--green)">✓ 可以做的工具能力</h4>
+      <ul>
+        <li>本地机选 / 条件过滤选号 / 胆拖复式组合生成</li>
+        <li>注数、倍数、投注金额的本地试算</li>
+        <li>复式、胆拖拆注为单式</li>
+        <li>开奖结果展示、历史遗漏与走势统计（标注为统计）</li>
+        <li>本地模拟中奖判定与奖金试算（标注为模拟）</li>
+        <li>开奖提醒、60 天兑奖期限提醒</li>
+        <li>跳转官方渠道（cwl.gov.cn / lottery.gov.cn）查询</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>必备的界面声明</h3>
+  <div class="pill-row">
+    <span class="pill">本 App <b>不销售彩票</b>，不提供投注、充值、兑奖服务</span>
+    <span class="pill">购彩请到 <b>线下实体店</b></span>
+    <span class="pill">开奖为独立随机事件，<b>历史数据不能预测未来</b></span>
+    <span class="pill"><b>未满 18 周岁</b>不得购买彩票及兑奖</span>
+    <span class="pill">返奖率 50%–73%，<b>数学期望为负</b>，理性购彩</span>
+  </div>
+
+  <h3>兑奖与税务（直接影响奖金试算）</h3>
+  <div class="tw"><table>
+    <thead><tr><th>项目</th><th>规则</th><th>依据 / 生效</th></tr></thead>
+    <tbody>
+      <tr><td>兑奖期限</td><td>自开奖之日起 <b>60 个自然日</b>内，逾期视为弃奖，弃奖奖金纳入公益金</td><td>《彩票管理条例》</td></tr>
+      <tr><td>个税性质</td><td>中奖收入属<b>偶然所得</b>，税率 20%</td><td>个人所得税法</td></tr>
+      <tr><td>免税门槛</td><td>一次中奖收入 <b>≤ 10,000 元暂免</b>；&gt; 10,000 元按<b>全额</b>计征 20%</td><td>四部门公告，2024-09-01 起</td></tr>
+      <tr><td>"一次中奖收入"界定</td><td>电脑彩票：同一人、同一期、同一游戏的<b>全部奖金合并</b>为一次；即开型：一张彩票奖金为一次。注意：多注倍投中奖需合并计税</td><td>四部门公告 2024</td></tr>
+      <tr><td>实名登记</td><td>兑付电脑彩票金额 &gt; 3,000 元须登记实名信息与兑奖信息</td><td>四部门公告 2024</td></tr>
+      <tr><td>未成年人</td><td>不得向未成年人销售彩票或兑付奖金</td><td>各彩种游戏规则总则</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">历史文本提示：七乐彩 2021 版规则正文写"兑奖期限 30 天"，但页面注释已按《彩票管理条例》修正为 60 天；同一规则第 28 条（个税代扣条款）已由财综〔2024〕34 号自 2024-09-01 起废止，改按国家统一规定执行。App 中应统一按 60 天 + 四部门公告处理。</p>
+</section>
+
+<!-- ============ 2 全景 ============ -->
+<section id="s2">
+  <div class="sec-head"><span class="sec-num">02</span><h2>彩票体系全景与资金结构</h2></div>
+  <p class="sec-sub">国务院特许发行的国家彩票只有两种：中国福利彩票（民政部 / 中福彩中心）与中国体育彩票（国家体育总局 / 国家体彩中心）。</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4>福彩体系 <span class="tag fc">cwl.gov.cn</span></h4>
+      <p class="small" style="margin-bottom:10px">全国联销主力 + 地方玩法</p>
+      <div class="pill-row" style="margin:0">
+        <span class="pill">双色球</span><span class="pill">快乐8</span><span class="pill">福彩3D</span>
+        <span class="pill">七乐彩</span><span class="pill">刮刮乐（即开）</span>
+        <span class="pill">东方6+1 等地方彩种</span>
+      </div>
+    </div>
+    <div class="card">
+      <h4>体彩体系 <span class="tag tc">lottery.gov.cn</span></h4>
+      <p class="small" style="margin-bottom:10px">乐透 + 数字 + 竞猜三大线</p>
+      <div class="pill-row" style="margin:0">
+        <span class="pill">超级大乐透</span><span class="pill">排列3 / 排列5</span><span class="pill">7星彩</span>
+        <span class="pill">竞彩足球 / 篮球</span><span class="pill">传统足彩</span><span class="pill">顶呱刮（即开）</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>四大玩法机理（决定选号引擎的数据结构）</h3>
+  <div class="grid2">
+    <div class="card"><h4><span class="tag fl">乐透 / 组合型</span></h4>
+      <p>从号码池选若干个，<b>不排顺序</b>，按命中个数分奖级。双区结构需分别建模（红/蓝、前区/后区、基本号/特别号）。代表：双色球、大乐透、七乐彩、快乐8。</p></div>
+    <div class="card"><h4><span class="tag fx">数字 / 排列型</span></h4>
+      <p>按<b>位置</b>猜数字，需对位，顺序敏感；固定奖金制，故普遍实行<b>限号销售</b>。代表：3D、排列3、排列5、7星彩。</p></div>
+    <div class="card"><h4><span class="tag pp">竞猜型</span></h4>
+      <p>以赛事结果为准，赔率制或奖池均分制，<b>无号码可选</b>，选号引擎改为"选项组合 + 串关"模型。代表：竞彩、传统足彩。</p></div>
+    <div class="card"><h4><span class="tag gy">即开型</span></h4>
+      <p>刮开即兑，无选号环节，每款票独立奖级结构。代表：刮刮乐、顶呱刮。App 仅可做信息展示。</p></div>
+  </div>
+
+  <h3>资金分配：理解奖金差异的根源</h3>
+  <p>每期销售额按固定比例拆为 <b>彩票奖金 + 发行费 + 公益金</b>，奖金再拆为 <b>当期奖金 + 调节基金</b>。比例不同是各彩种返奖差异的根源。</p>
+  <div class="tw"><table>
+    <thead><tr><th>彩种</th><th class="num">奖金计提</th><th class="num">当期奖金</th><th class="num">调节基金</th><th class="num">发行费</th><th class="num">公益金</th></tr></thead>
+    <tbody>
+      <tr><td>双色球 <span class="tag fl">2026新规</span></td><td class="num hl">51%</td><td class="num">49%</td><td class="num">2%</td><td class="num">13%</td><td class="num">36%</td></tr>
+      <tr><td>超级大乐透 <span class="tag fl">2026新规</span></td><td class="num hl">51%</td><td class="num">49%</td><td class="num">2%</td><td class="num">13%</td><td class="num">36%</td></tr>
+      <tr><td>七乐彩</td><td class="num">50%</td><td class="num">49%</td><td class="num">1%</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td>快乐8</td><td class="num hl">58%</td><td class="num">57%</td><td class="num">1%</td><td class="num">12%</td><td class="num">30%</td></tr>
+      <tr><td>福彩3D</td><td class="num">53%</td><td class="num">52%</td><td class="num">1%</td><td class="num">13%</td><td class="num">34%</td></tr>
+      <tr><td>排列3 / 排列5</td><td class="num">53% / 50%</td><td class="num">52% / 49%</td><td class="num">1% / 1%</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td>7星彩</td><td class="num">50%</td><td class="num">49%</td><td class="num">1%</td><td class="num">13%</td><td class="num">37%</td></tr>
+      <tr><td>传统足彩 14 场</td><td class="num">65%</td><td class="num">64%</td><td class="num">1%</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td>竞彩足球</td><td class="num hl">69%</td><td class="num">68%</td><td class="num">1%</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td>竞彩篮球</td><td class="num hl">73%</td><td class="num">72%</td><td class="num">1%</td><td class="num">11%</td><td class="num">16%</td></tr>
+      <tr><td>即开型（两家统一）</td><td class="num">65%</td><td class="num">—</td><td class="num">—</td><td class="num">15%</td><td class="num">20%</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>开奖日历（选号 App 的提醒与期号计算依据）</h3>
+  <div class="tw"><table>
+    <thead><tr><th>频率</th><th>彩种</th><th>开奖日</th><th>大致开奖时刻</th><th>停售</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="4">每周三期</td><td>双色球</td><td>周二 / 周四 / 周日</td><td>约 21:15–21:30</td><td>开奖日 20:00</td></tr>
+      <tr><td>超级大乐透</td><td>周一 / 周三 / 周六</td><td>约 21:25</td><td>开奖日 21:00 前后</td></tr>
+      <tr><td>七乐彩</td><td>周一 / 周三 / 周五</td><td>约 21:15</td><td>—</td></tr>
+      <tr><td>7星彩</td><td>周二 / 周五 / 周日</td><td>约 21:25</td><td>—</td></tr>
+      <tr><td rowspan="3">每日</td><td>快乐8</td><td>每天（休市日除外）</td><td>约 21:30</td><td>—</td></tr>
+      <tr><td>福彩3D</td><td>每天</td><td>约 21:15</td><td>—</td></tr>
+      <tr><td>排列3 / 排列5</td><td>每天</td><td>约 21:25</td><td>开奖日 21:00</td></tr>
+      <tr><td>按赛程</td><td>竞彩 / 传统足彩</td><td>依官方指定赛事</td><td>赛事结束后</td><td>赛前</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small">排列3 的开奖号码直接取当期排列5 开奖号码的前三位 —— 这是 App 数据抓取时可复用的关联关系。春节、国庆等财政部规定的休市期不开奖，期号按当年开奖次数排序。</p>
+</section>
+
+<!-- ============ 3 福彩 ============ -->
+<section id="s3">
+  <div class="sec-head"><span class="sec-num">03</span><h2>福彩彩种逐个详解</h2></div>
+  <p class="sec-sub">每个彩种给出：号码结构 → 投注方式 → 奖级与奖金 → 中奖概率 → 特别规则。</p>
+
+  <!-- 双色球 -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">双色球 <span class="issuer fc">福彩</span></div>
+        <div class="gmeta">乐透型 · 全国联销 · 2 元/注 · 周二/四/日开奖 · <b>2026-02-01 起新规</b></div>
+      </div>
+      <div class="badges"><span class="badge">总注数 17,721,088</span><span class="badge">中奖率 6.71%</span><span class="badge">最高 1000 万</span></div>
+    </div>
+    <div class="bd">
+      <div class="balls">
+        <span class="zonelab">红球 33 选 6</span>
+        <span class="ball r">01</span><span class="ball r">07</span><span class="ball r">12</span><span class="ball r">18</span><span class="ball r">23</span><span class="ball r">31</span>
+        <span class="zone-sep"></span>
+        <span class="zonelab">蓝球 16 选 1</span><span class="ball b">09</span>
+      </div>
+      <p><b>投注方式：</b>单式；红球复式（≥7 红）、蓝球复式（≥2 蓝）、全复式；单式胆拖（1–5 胆码）、复式胆拖；多倍 2–99 倍，单票 ≤ 20,000 元。</p>
+      <div class="tw"><table>
+        <thead><tr><th>奖级</th><th>中奖条件</th><th>类型</th><th class="num">单注奖金</th><th class="num">中奖概率</th></tr></thead>
+        <tbody>
+          <tr><td>一等奖</td><td>6 红 + 1 蓝</td><td><span class="tag fl">浮动</span></td><td class="num hl">单注最高 1000 万；单期总额封顶 1 亿</td><td class="num">1 / 17,721,088</td></tr>
+          <tr><td>二等奖</td><td>6 红 + 0 蓝</td><td><span class="tag fl">浮动</span></td><td class="num">封顶 500 万；单期总额封顶 7000 万</td><td class="num">1 / 1,181,406</td></tr>
+          <tr><td>三等奖</td><td>5 红 + 1 蓝</td><td><span class="tag fx">固定</span></td><td class="num">3,000 元</td><td class="num">1 / 109,389</td></tr>
+          <tr><td>四等奖</td><td>5 红 + 0 蓝，或 4 红 + 1 蓝</td><td><span class="tag fx">固定</span></td><td class="num">200 元</td><td class="num">1 / 2,303</td></tr>
+          <tr><td>五等奖</td><td>4 红 + 0 蓝，或 3 红 + 1 蓝</td><td><span class="tag fx">固定</span></td><td class="num">10 元</td><td class="num">1 / 129</td></tr>
+          <tr><td>六等奖</td><td>中蓝球（0/1/2 红 + 1 蓝）</td><td><span class="tag fx">固定</span></td><td class="num">5 元</td><td class="num">1 / 17.0</td></tr>
+          <tr><td>福运奖 <span class="tag gy">条件启用</span></td><td>3 红 + 0 蓝</td><td><span class="tag fx">固定</span></td><td class="num">5 元</td><td class="num">1 / 20.2</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout info">
+        <div class="ic">i</div>
+        <div class="bd"><b>一等奖为何能到 1000 万？</b>奖池 1 亿–15 亿时，一等奖由两部分组成：① 当期浮动奖 55% + 奖池累积；② 当期浮动奖 20%。两部分<b>各自单注封顶 500 万</b>，相加理论上限 1000 万。实例：2026-11-03 第 2026126 期一等奖单注 <b>9,014,860 元</b>，当期奖池滚存 10.74 亿元。</div>
+      </div>
+      <div class="callout warn">
+        <div class="ic">!</div>
+        <div class="bd"><b>福运奖当前（2026-11-29）未执行。</b>规则：奖池 ≥ 15 亿元自动启动，直到某期开奖后奖池 &lt; 3 亿元时停止。它自 2026-07-05（第 2026076 期）起因奖池降至 2.83 亿元暂停；截至 11 月初奖池约 10.74 亿元，仍低于 15 亿门槛。<b>App 中必须做成动态开关，不可硬编码为固定奖级。</b></div>
+      </div>
+      <p class="small"><b>其他机制：</b>每注只兑付最高奖级、不兼中兼得；复式票按拆成的每一注单式分别计奖，因此可同时命中多个奖级形成叠加。一、二等奖设保底（不足次奖级 2 倍时由调节基金补足）。对固定奖级实行限额赔付风险控制。</p>
+    </div>
+  </div>
+
+  <!-- 快乐8 -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">快乐 8 <span class="issuer fc">福彩</span></div>
+        <div class="gmeta">基诺型 · 80 选 1–10 · 每期开 20 个号 · 每日开奖 · 2 元/注 · <b>2025-12 版规则</b></div>
+      </div>
+      <div class="badges"><span class="badge">10 种玩法</span><span class="badge">返奖 58%</span><span class="badge">全不中也有奖</span></div>
+    </div>
+    <div class="bd">
+      <div class="balls">
+        <span class="zonelab">1–80 中选 1–10 个</span>
+        <span class="ball o">03</span><span class="ball o">11</span><span class="ball o">24</span><span class="ball o">35</span><span class="ball o">48</span>
+        <span class="zone-sep"></span><span class="zonelab">每期开出</span><span class="ball g">20</span><span class="zonelab">个号</span>
+      </div>
+      <p><b>核心特色：</b>开奖号（20 个）多于投注号，容错性高；"全中大奖、不全中有奖、全不中也可能有奖"—— 选七至选十命中 0 个也返 2 元。选一~选十均支持复式，选二~选十支持胆拖，多倍 2–15 倍，单票 ≤ 10,000 注。<b>全部投注号码实行限号销售。</b></p>
+      <div class="tw"><table>
+        <thead><tr><th>命中数</th><th class="num">选十</th><th class="num">选九</th><th class="num">选八</th><th class="num">选七</th><th class="num">选六</th><th class="num">选五</th><th class="num">选四</th><th class="num">选三</th><th class="num">选二</th><th class="num">选一</th></tr></thead>
+        <tbody>
+          <tr><td><b>10</b></td><td class="num hl">浮动 ≤500万</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>9</b></td><td class="num">8,000</td><td class="num hl">浮动 ≤25万</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>8</b></td><td class="num">720</td><td class="num">2,000</td><td class="num">50,000</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>7</b></td><td class="num">80</td><td class="num">225</td><td class="num">800</td><td class="num">8,500</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>6</b></td><td class="num">5</td><td class="num">22</td><td class="num">80</td><td class="num">300</td><td class="num">2,880</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>5</b></td><td class="num">3</td><td class="num">5</td><td class="num">10</td><td class="num">30</td><td class="num">30</td><td class="num">1,000</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>4</b></td><td class="num">—</td><td class="num">3</td><td class="num">3</td><td class="num">4</td><td class="num">10</td><td class="num">20</td><td class="num">93</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>3</b></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">3</td><td class="num">3</td><td class="num">5</td><td class="num">52</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td><b>2</b></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">3</td><td class="num">3</td><td class="num">19</td><td class="num">—</td></tr>
+          <tr><td><b>1</b></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">4.5</td></tr>
+          <tr><td><b>0</b></td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">2</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr style="background:#faf9f6"><td><b>中奖面</b></td><td class="num">11.05%</td><td class="num">21.68%</td><td class="num">19.06%</td><td class="num">18.32%</td><td class="num">16.16%</td><td class="num">9.67%</td><td class="num">25.89%</td><td class="num">15.26%</td><td class="num">6.01%</td><td class="num">25.00%</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout warn">
+        <div class="ic">!</div>
+        <div class="bd"><b>2025 年 12 月新规关键点：</b>「选九中九」由固定 30 万元改为<b>浮动、封顶 25 万元</b>，与「选十中十」共用浮动奖池；<b>单期浮动奖总奖金封顶 1 亿元</b>；新增「选十」限号规则；当期奖金计提由 57.5% 降至 57%、调节基金由 0.5% 升至 1%。设两个奖池：选一~选八固定奖奖池、选九选十浮动奖奖池；浮动奖池超 2 亿元部分转入调节基金。</div>
+      </div>
+      <p class="small"><b>版本陷阱：</b>2025-08 前的旧规则中「选九中九」为固定 30 万、「选一中一」4.6 元、「选七中七」1 万、「选四中四」100 元、「选六中六」3000 元，与现行表不同。网上大量资料仍是旧版，务必以 2025-12-29 版规则为准。</p>
+    </div>
+  </div>
+
+  <!-- 3D -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">福彩 3D <span class="issuer fc">福彩</span></div>
+        <div class="gmeta">数字型 · 000–999 · 每日开奖 · 2 元/注 · 13 种投注方式 · 限号销售</div>
+      </div>
+      <div class="badges"><span class="badge">固定奖</span><span class="badge">单选 1/1000</span><span class="badge">首款限号游戏</span></div>
+    </div>
+    <div class="bd">
+      <div class="balls">
+        <span class="zonelab">百 / 十 / 个 位各 0–9</span>
+        <span class="ball dig">0</span><span class="ball dig">6</span><span class="ball dig">9</span>
+      </div>
+      <p><b>基础玩法：</b>单选（顺序全对）、组选3（两同一异，含 3 种排列）、组选6（三位全异，含 6 种排列）；另有 1D、猜1D、2D、猜2D、通选、和数、包选、猜大小、猜三同、拖拉机、猜奇偶等，共 13 种。</p>
+      <div class="tw"><table>
+        <thead><tr><th>玩法</th><th class="num">单注奖金</th><th>玩法</th><th class="num">单注奖金</th><th>玩法</th><th class="num">单注奖金</th></tr></thead>
+        <tbody>
+          <tr><td>单选</td><td class="num hl">1,040 元</td><td>组选3</td><td class="num">346 元</td><td>组选6</td><td class="num">173 元</td></tr>
+          <tr><td>1D</td><td class="num">10 元</td><td>2D</td><td class="num">104 元</td><td>通选1 / 通选2</td><td class="num">470 / 21 元</td></tr>
+          <tr><td>和数 0 或 27</td><td class="num">1,040 元</td><td>和数 1/26</td><td class="num">345 元</td><td>和数 13/14</td><td class="num">14 元</td></tr>
+          <tr><td>包选3 全中 / 组中</td><td class="num">693 / 173 元</td><td>包选6 全中 / 组中</td><td class="num">606 / 86 元</td><td>猜三同 / 拖拉机</td><td class="num">104 / 65 元</td></tr>
+          <tr><td>猜大小</td><td class="num">6 元</td><td>猜奇偶</td><td class="num">8 元</td><td>猜1D 中1/中2/中3</td><td class="num">2 / 12 / 230 元</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small"><b>机制要点：</b>采用固定奖金（赔率式），若某号码在某省投注量达到额度，系统即停止该号码销售以防赔付击穿 —— 这是我国首款实行限号销售的数字型彩票。各省派奖期间会临时上调奖金（如河南单选 1,400 元、组选3 480 元、组选6 240 元；广西 1,500 / 500 / 250 元），<b>App 需支持省级派奖参数覆盖</b>。和数奖金随和值从两端向中间递减（0/27 为 1,040 元，13/14 为 14 元）。</p>
+    </div>
+  </div>
+
+  <!-- 七乐彩 -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">七乐彩 <span class="issuer fc">福彩</span></div>
+        <div class="gmeta">乐透型 30 选 7 · 周一/三/五开奖 · 2 元/注 · 7 个基本号 + 1 个特别号</div>
+      </div>
+      <div class="badges"><span class="badge">总注数 2,035,800</span><span class="badge">中奖率 3.31%</span></div>
+    </div>
+    <div class="bd">
+      <div class="balls">
+        <span class="zonelab">01–30 选 7</span>
+        <span class="ball g">04</span><span class="ball g">08</span><span class="ball g">10</span><span class="ball g">14</span><span class="ball g">17</span><span class="ball g">24</span><span class="ball g">27</span>
+        <span class="zone-sep"></span><span class="zonelab">特别号</span><span class="ball p">30</span>
+      </div>
+      <p>复式选 8–16 个号；胆拖选 1–6 个胆码；支持多倍投注。摇奖先摇 7 个基本号，再摇 1 个特别号。</p>
+      <div class="tw"><table>
+        <thead><tr><th>奖等</th><th>中奖条件</th><th>奖金</th><th class="num">中奖概率</th></tr></thead>
+        <tbody>
+          <tr><td>一等奖</td><td>7 个基本号全中</td><td><span class="tag fl">浮动</span> 高奖等奖金 70% + 奖池，封顶 500 万</td><td class="num">1 / 2,035,800</td></tr>
+          <tr><td>二等奖</td><td>6 基本 + 特别号</td><td><span class="tag fl">浮动</span> 高奖等奖金 10%</td><td class="num">1 / 290,829</td></tr>
+          <tr><td>三等奖</td><td>6 个基本号</td><td><span class="tag fl">浮动</span> 高奖等奖金 20%</td><td class="num">1 / 13,219</td></tr>
+          <tr><td>四等奖</td><td>5 基本 + 特别号</td><td><span class="tag fx">固定</span> 200 元</td><td class="num">1 / 4,406</td></tr>
+          <tr><td>五等奖</td><td>5 个基本号</td><td><span class="tag fx">固定</span> 50 元</td><td class="num">1 / 420</td></tr>
+          <tr><td>六等奖</td><td>4 基本 + 特别号</td><td><span class="tag fx">固定</span> 10 元</td><td class="num">1 / 252</td></tr>
+          <tr><td>七等奖</td><td>4 个基本号</td><td><span class="tag fx">固定</span> 5 元</td><td class="num">1 / 37.8</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- 刮刮乐 -->
+  <div class="game">
+    <div class="hd"><div>
+      <div class="gname">刮刮乐 <span class="issuer fc">福彩</span></div>
+      <div class="gmeta">即开型 · 面值 2/3/5/10/20 元 · 即开即兑 · 返奖率 65%</div>
+    </div><div class="badges"><span class="badge">无选号环节</span></div></div>
+    <div class="bd">
+      <p>每款票独立设 6–10 个奖级，头奖从数千元到上百万元不等，中奖面约 20%–53%。即开型统一口径：<b>返奖 65%、公益金 20%、发行费 15%</b>。不记名、不挂失。</p>
+      <p class="small"><b>对 App 的意义：</b>无选号逻辑，仅可做产品信息、中奖故事、开奖/上市信息展示。有购彩者实测包店买下 4,000 余张、投入 21.3 万元、中奖 13.55 万元，返奖比 63.6%，与 65% 理论值几乎吻合 —— 说明即开型是"明码标价的娱乐消费"，样本越大越逼近理论值。</p>
+    </div>
+  </div>
+
+  <p class="small"><b>地方福彩玩法：</b>东方 6+1（浙江，6 位 0–9 + 1 个生肖码，一等奖封顶 1000 万）、华东 15 选 5、各省 6+1 / 7 位数 / 36 选 7 / 22 选 5 等，规则各自成文、差异较大，需逐一以当地福彩中心公告为准，本报告不逐一展开。选号 App 若只做全国联销彩种，可暂不纳入。</p>
+</section>
+
+<!-- ============ 4 体彩 ============ -->
+<section id="s4">
+  <div class="sec-head"><span class="sec-num">04</span><h2>体彩彩种逐个详解</h2></div>
+  <p class="sec-sub">乐透、数字、竞猜三条线并行；竞猜型没有"选号"，只有"选项组合"。</p>
+
+  <!-- 大乐透 -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">超级大乐透 <span class="issuer tc">体彩</span></div>
+        <div class="gmeta">乐透型 · 35 选 5 + 12 选 2 · 2 元/注（可 +1 元追加）· 周一/三/六开奖 · <b>2026-02-02 起新规</b></div>
+      </div>
+      <div class="badges"><span class="badge">总注数 21,425,712</span><span class="badge">中奖率 6.67%</span><span class="badge">追加最高 1800 万</span></div>
+    </div>
+    <div class="bd">
+      <div class="balls">
+        <span class="zonelab">前区 35 选 5</span>
+        <span class="ball r">03</span><span class="ball r">11</span><span class="ball r">19</span><span class="ball r">26</span><span class="ball r">34</span>
+        <span class="zone-sep"></span>
+        <span class="zonelab">后区 12 选 2</span><span class="ball b">04</span><span class="ball b">09</span>
+      </div>
+      <p><b>投注方式：</b>前区复式、后区复式、双区复式；前区/后区/双区胆拖；追加投注（每注 +1 元）；多倍 2–99 倍；单票基本投注 ≤ 20,000 元、基本+追加 ≤ 30,000 元。</p>
+      <div class="tw"><table>
+        <thead><tr><th>奖级</th><th>中奖条件（13 个条件）</th><th>类型</th><th class="num">奖池 &lt; 8 亿</th><th class="num">奖池 ≥ 8 亿</th><th class="num">概率</th></tr></thead>
+        <tbody>
+          <tr><td>一等奖</td><td>5 + 2</td><td><span class="tag fl">浮动</span></td><td class="num hl" colspan="2" style="text-align:center">2 元最高 1000 万 / 3 元追加最高 1800 万；单期总额封顶 1 亿</td><td class="num">1/2143万</td></tr>
+          <tr><td>二等奖</td><td>5 + 1</td><td><span class="tag fl">浮动</span></td><td class="num" colspan="2" style="text-align:center">追加多 80%；单期总额封顶 1 亿；封顶 500 万</td><td class="num">1/107万</td></tr>
+          <tr><td>三等奖</td><td>5+0 或 4+2</td><td><span class="tag fx">固定</span></td><td class="num">5,000 元</td><td class="num hl">6,666 元</td><td class="num">1/10.99万</td></tr>
+          <tr><td>四等奖</td><td>4 + 1</td><td><span class="tag fx">固定</span></td><td class="num">300 元</td><td class="num hl">380 元</td><td class="num">1/7,142</td></tr>
+          <tr><td>五等奖</td><td>4+0 或 3+2</td><td><span class="tag fx">固定</span></td><td class="num">150 元</td><td class="num hl">200 元</td><td class="num">1/1,930</td></tr>
+          <tr><td>六等奖</td><td>3+1 或 2+2</td><td><span class="tag fx">固定</span></td><td class="num">15 元</td><td class="num hl">18 元</td><td class="num">1/168</td></tr>
+          <tr><td>七等奖</td><td>3+0 / 2+1 / 1+2 / 0+2</td><td><span class="tag fx">固定</span></td><td class="num">5 元</td><td class="num hl">7 元</td><td class="num">1/16.6</td></tr>
+        </tbody>
+      </table></div>
+      <div class="callout info">
+        <div class="ic">i</div>
+        <div class="bd"><b>新规三项核心变化（第 26014 期起，2026-01-31 21:10 开售）：</b>① 13 个中奖条件不变，<b>9 个奖级合并为 7 个</b>（5+0 与 4+2 并入三等奖，4+0 与 3+2 并入五等奖）；② 奖池 ≥ 8 亿元时三至七等奖<b>上浮 20%–40%</b>，二等奖计提比例由 22% 提高到 40%；③ 一、二等奖所有中奖注数（含追加）<b>单期总额各封顶 1 亿元</b>，超出滚入奖池。</div>
+      </div>
+      <p class="small"><b>追加投注：</b>仅参与一、二等奖（浮动奖）分配，追加部分单注奖金 = 基本投注对应单注奖金 × 80%，合计为 <b>1.8 倍</b>。固定奖不参与追加（派奖活动期间除外）。<b>旧规则对照：</b>旧版 9 奖级固定奖为 1 万 / 3,000 / 300 / 200 / 100 / 15 / 5 元，无奖池分档、无单期总额封顶，历史上曾出现 4.97 亿元级别巨奖。</p>
+    </div>
+  </div>
+
+  <!-- 排列3/5 -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">排列 3 / 排列 5 <span class="issuer tc">体彩</span></div>
+        <div class="gmeta">数字型 · 每日开奖 · 2 元/注 · 固定奖 · 限号销售</div>
+      </div>
+      <div class="badges"><span class="badge">排列3 开奖号 = 排列5 前三位</span></div>
+    </div>
+    <div class="bd">
+      <div class="tw"><table>
+        <thead><tr><th>彩种</th><th>号码结构</th><th>玩法</th><th class="num">单注奖金</th><th class="num">概率</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="3"><b>排列3</b></td><td rowspan="3">000–999 三位数</td><td>直选（数字与顺序全对）</td><td class="num hl">1,040 元</td><td class="num">1/1,000</td></tr>
+          <tr><td>组选3（开奖号为对子）</td><td class="num">346 元</td><td class="num">3/1,000</td></tr>
+          <tr><td>组选6（三位全异）</td><td class="num">173 元</td><td class="num">6/1,000</td></tr>
+          <tr><td><b>排列5</b></td><td>00000–99999 五位数</td><td>仅一等奖：5 位全对且顺序一致</td><td class="num hl">100,000 元</td><td class="num">1/100,000</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small"><b>投注方式：</b>排列5 含直选单式、直选定位复式、直选组合复式（五不同/二同/三同/两组二同/四同/三同二同六种形态）；多倍 2–99 倍，单票 ≤ 20,000 元；21:00 停售、约 21:25 开奖。<b>风险控制：</b>适用《排列5游戏风险控制办法》，中奖注数过多时单注奖金可能调整，2024 年曾多次出现奖池清零。</p>
+    </div>
+  </div>
+
+  <!-- 7星彩 -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">7 星彩 <span class="issuer tc">体彩</span></div>
+        <div class="gmeta">数字型 6+1 对位 · 前六位 0–9、第 7 位 0–14 · 周二/五/日开奖 · 2 元/注</div>
+      </div>
+      <div class="badges"><span class="badge">总注数 15,000,000</span><span class="badge">中奖率 8.15%</span></div>
+    </div>
+    <div class="bd">
+      <div class="balls">
+        <span class="ball dig">6</span><span class="ball dig">4</span><span class="ball dig">8</span><span class="ball dig">1</span><span class="ball dig">6</span><span class="ball dig">6</span>
+        <span class="zone-sep"></span><span class="zonelab">特别号 0–14</span><span class="ball p">9</span>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th>奖级</th><th>中奖条件</th><th>奖金</th><th class="num">概率</th></tr></thead>
+        <tbody>
+          <tr><td>一等奖</td><td>6 + 1 全部对位</td><td><span class="tag fl">浮动</span> 高等奖 90% + 奖池，封顶 500 万</td><td class="num">1 / 1500 万</td></tr>
+          <tr><td>二等奖</td><td>6 + 0</td><td><span class="tag fl">浮动</span> 高等奖 10%</td><td class="num">1 / 107 万</td></tr>
+          <tr><td>三等奖</td><td>5 + 1</td><td><span class="tag fx">固定</span> 3,000 元</td><td class="num">1 / 27.8 万</td></tr>
+          <tr><td>四等奖</td><td>5 + 0 或 4 + 1</td><td><span class="tag fx">固定</span> 500 元</td><td class="num">1 / 7,610</td></tr>
+          <tr><td>五等奖</td><td>4 + 0 或 3 + 1</td><td><span class="tag fx">固定</span> 30 元</td><td class="num">1 / 475</td></tr>
+          <tr><td>六等奖</td><td>3+0 / 2+1 / 1+1 / 0+1</td><td><span class="tag fx">固定</span> 5 元</td><td class="num">1 / 12.6</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small"><b>2020-10-11 新规则的关键改进：</b>由旧规则「连续对位」改为<b>「只需对位、无需连续」</b>，中奖条件由 6 个扩展到 11 个，且<b>只中特别号 1 个数字即中 5 元</b> —— 这也是其整体中奖率高达 8.15% 的原因。支持前六位复式、最后一位复式、全复式、定位复式；多倍 2–99 倍，单票 ≤ 20,000 元。</p>
+    </div>
+  </div>
+
+  <!-- 竞彩 -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">竞彩足球 / 竞彩篮球 <span class="issuer tc">体彩</span></div>
+        <div class="gmeta">竞猜型 · 按赛程销售 · 2 元/注 · 固定奖金为主（足球单场为浮动）</div>
+      </div>
+      <div class="badges"><span class="badge">返奖 69% / 73%</span><span class="badge">无号码，选选项</span></div>
+    </div>
+    <div class="bd">
+      <div class="grid2">
+        <div class="card" style="box-shadow:none">
+          <h4>竞彩足球 · 4 类玩法</h4>
+          <ul style="margin-bottom:0">
+            <li>胜平负（含让球胜平负）</li>
+            <li>比分（31 种选项，含"胜其他/平其他/负其他"兜底）</li>
+            <li>总进球数（0–7+）</li>
+            <li>半全场胜平负（9 种组合）</li>
+          </ul>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <h4>竞彩篮球 · 4 类玩法</h4>
+          <ul style="margin-bottom:0">
+            <li>胜负 / 让分胜负</li>
+            <li>大小分（与预设总分数比较）</li>
+            <li>胜分差（主/客 1-5、6-10、11-15、16-20、21-25、26+ 共 12 项）</li>
+          </ul>
+        </div>
+      </div>
+      <div class="tw"><table>
+        <thead><tr><th>项目</th><th>竞彩足球</th><th>竞彩篮球</th></tr></thead>
+        <tbody>
+          <tr><td>奖金计提</td><td>69%（68% 返奖 + 1% 调节）</td><td>73%（72% + 1%）</td></tr>
+          <tr><td>单场投注</td><td><b>浮动奖金</b> = 该场单场总投注额 ÷ 该场中奖彩票总投注额 × 68%；单注最高 10 万元</td><td>固定奖金</td></tr>
+          <tr><td>过关投注</td><td colspan="2"><b>固定奖金</b>，以完成投注时刻锁定的赔率为准（销售过程中会实时调整，但投注完成后不再变动）；奖金 = 各场赔率连乘 × 2 元 × 倍数</td></tr>
+          <tr><td>单注限额</td><td colspan="2">2–3 关 20 万元 / 4–5 关 50 万元 / 6 关 100 万元</td></tr>
+          <tr><td>其他</td><td colspan="2">单注奖金不足 2 元补足至 2 元（调节基金支出）；多倍 2–99 倍；开奖以 90 分钟含补时（篮球含加时）结果为准；兑奖期 60 天，自全部比赛开奖后次日起算</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- 传统足彩 -->
+  <div class="game">
+    <div class="hd">
+      <div>
+        <div class="gname">传统足彩 <span class="issuer tc">体彩</span></div>
+        <div class="gmeta">竞猜型 · 全国共池 · 浮动奖均分 · 返奖 65% · 单注封顶 500 万</div>
+      </div>
+      <div class="badges"><span class="badge">4 个子玩法</span></div>
+    </div>
+    <div class="bd">
+      <div class="tw"><table>
+        <thead><tr><th>子玩法</th><th>竞猜内容</th><th>奖级</th><th>奖金分配</th></tr></thead>
+        <tbody>
+          <tr><td>14 场胜负</td><td>指定 14 场比赛 90 分钟（含补时）胜平负</td><td>2 个浮动奖级：一等奖猜中 14 场、二等奖猜中 13 场</td><td>一等奖 70% + 奖池及调节基金转入；二等奖 30%；全国共池均分</td></tr>
+          <tr><td>任选 9</td><td>从 14 场中任选 9 场竞猜</td><td>1 个浮动奖级</td><td>单注封顶 500 万</td></tr>
+          <tr><td>6 场半全场</td><td>猜 6 场各自上半场与全场结果</td><td>1 个浮动奖级</td><td>单注封顶 500 万</td></tr>
+          <tr><td>4 场进球</td><td>猜 4 场共 8 支球队各自全场进球数（0/1/2/3+）</td><td>1 个浮动奖级</td><td>单注封顶 500 万</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small">实际单注奖金波动极大：14 场一等奖常见 16 万 / 24 万 / 49 万元不等，二等奖有时仅数千元。<b>对 App 的意义：</b>这类玩法没有"号码"，而是"选项矩阵"，选号引擎需换成过关组合生成器（复式注数 = 各场所选选项数之积）。</p>
+    </div>
+  </div>
+
+  <!-- 顶呱刮 -->
+  <div class="game">
+    <div class="hd"><div>
+      <div class="gname">顶呱刮 <span class="issuer tc">体彩</span></div>
+      <div class="gmeta">即开型 · 面值 2/3/5/10/20/30/50 元 · 2008 年上市 · 返奖 65%</div>
+    </div><div class="badges"><span class="badge">300+ 款产品</span></div></div>
+    <div class="bd">
+      <p>300 余款产品、十余种玩法，一票多次中奖机会（10 元票 10–14 次）。单款票一般设 9–10 个奖级，中奖面多在 20%–40%；头奖常见 25 万元（10 元票）、100 万元（20 元票）。统一口径：返奖 65%、公益金 20%、发行费 15%。</p>
+      <p class="small">与刮刮乐同理，无选号环节，App 仅做信息展示。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 新规 ============ -->
+<section id="s5">
+  <div class="sec-head"><span class="sec-num">05</span><h2>2025–2026 规则变更专题</h2></div>
+  <p class="sec-sub">被称为中国电脑彩票乐透游戏发展近 30 年最大的一次变化。对 App 而言，这一章是"规则必须版本化"的直接理由。</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="d">2024-09-01</div>
+      <div class="t">四部门公告：彩票兑奖与适用税法口径统一</div>
+      <div class="x">明确"一次中奖收入"按同一人同一期同一游戏全部奖金合并；≤1 万元免税、&gt;1 万元全额 20%；&gt;3,000 元实名登记。财综〔2024〕34 号同时废止七乐彩规则第 28 条。</div>
+    </div>
+    <div class="tl-item">
+      <div class="d">2025-12</div>
+      <div class="t">快乐 8 规则修订</div>
+      <div class="x">选九中九由固定 30 万改为浮动封顶 25 万，与选十中十共用浮动奖池；单期浮动奖总奖金封顶 1 亿元；新增选十限号；当期奖金计提 57.5%→57%、调节基金 0.5%→1%。</div>
+    </div>
+    <div class="tl-item">
+      <div class="d">2026-01-16</div>
+      <div class="t">中福彩中心、国家体彩中心同步发布规则变更公告</div>
+      <div class="x">依据财政部审批意见（大乐透：财综〔2025〕51 号），双色球与大乐透新规同时落地。</div>
+    </div>
+    <div class="tl-item">
+      <div class="d">2026-02-01 / 02-02</div>
+      <div class="t">双色球第 2026014 期、大乐透第 26014 期起施行新规</div>
+      <div class="x">双色球：返奖率 50%→51%、增设福运奖、一二等奖单期总额封顶、固定奖限额赔付。大乐透：9 奖级→7 奖级、奖池 8 亿分档、一二等奖单期总额各封顶 1 亿元。</div>
+    </div>
+    <div class="tl-item">
+      <div class="d">2026-07-05</div>
+      <div class="t">福运奖暂停（第 2026076 期起）</div>
+      <div class="x">第 2026075 期开奖后奖池降至 2.83 亿元，低于 3 亿元停止门槛，福运奖暂停执行，直至奖池重回 15 亿元。截至 2026-11 仍未恢复 —— 说明"条件奖级"必须动态判定。</div>
+    </div>
+  </div>
+
+  <h3>新旧规则对照</h3>
+  <div class="tw"><table>
+    <thead><tr><th>维度</th><th>旧规则（2026-01 前）</th><th>现行规则</th><th>对 App 的影响</th></tr></thead>
+    <tbody>
+      <tr><td>封顶方式</td><td>仅<b>单注</b>封顶（乐透 500 万，追加后 800 万–1800 万），倍投可无限放大</td><td>增加<b>单期总额封顶</b>：双色球一等奖 1 亿、二等奖 7000 万；大乐透一二等奖各 1 亿；快乐8 浮动奖 1 亿</td><td>奖金试算不能再简单用"单注 × 倍数"，需实现封顶分摊逻辑</td></tr>
+      <tr><td>大乐透奖级</td><td>9 个奖级；三等奖 1 万、四等奖 3000、五等奖 300、六等奖 200、七等奖 100、八等奖 15、九等奖 5 元</td><td>7 个奖级；三等奖 5000、四等奖 300、五等奖 150、六等奖 15、七等奖 5 元；奖池 ≥8 亿时分别升为 6666/380/200/18/7 元</td><td>奖级表需按奖池档位分两套配置</td></tr>
+      <tr><td>双色球奖级</td><td>6 个固定奖级，整体中奖率 6.71%</td><td>条件性增设第 7 个「福运奖」(3+0，5 元)，随奖池启停</td><td>奖级需支持 <code>conditional</code> 字段与运行时开关</td></tr>
+      <tr><td>返奖率</td><td>双色球/大乐透 50%</td><td>51%（49% 当期 + 2% 调节）</td><td>资金分配参数需按生效期号切换</td></tr>
+      <tr><td>快乐8 选九中九</td><td>固定 30 万元</td><td>浮动，封顶 25 万元，共用浮动奖池</td><td>该奖级从 fixed 改为 floating 类型</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout warn">
+    <div class="ic">!</div>
+    <div class="bd"><b>产品层面的直接后果：</b>大额倍投搏亿元巨奖的策略失效，亿元以上大奖基本消失；奖金计算从"确定性算术"变成"依赖奖池、销售额、中奖注数的运行时求解"。App 的奖金模块应定位为<b>「模拟试算」</b>并明确标注，不要给出看似确定的"预计中奖金额"。</div>
+  </div>
+</section>
+
+<!-- ============ 6 横向对照 ============ -->
+<section id="s6">
+  <div class="sec-head"><span class="sec-num">06</span><h2>横向对照与中奖概率</h2></div>
+  <p class="sec-sub">以下概率均为按现行规则用组合数学精确计算（超几何分布），非引用媒体口径。</p>
+
+  <h3>主力彩种总览</h3>
+  <div class="tw"><table>
+    <thead><tr><th>彩种</th><th>机构</th><th>号码结构</th><th class="num">总注数</th><th>头奖条件</th><th class="num">头奖概率</th><th class="num">整体中奖率</th><th>头奖金额</th></tr></thead>
+    <tbody>
+      <tr><td><b>双色球</b></td><td>福彩</td><td>33选6 + 16选1</td><td class="num">17,721,088</td><td>6+1</td><td class="num">1/1772万</td><td class="num hl">6.71%</td><td>最高 1000 万</td></tr>
+      <tr><td><b>超级大乐透</b></td><td>体彩</td><td>35选5 + 12选2</td><td class="num">21,425,712</td><td>5+2</td><td class="num">1/2143万</td><td class="num hl">6.67%</td><td>1000 万 / 追加 1800 万</td></tr>
+      <tr><td><b>七乐彩</b></td><td>福彩</td><td>30选7 + 特别号</td><td class="num">2,035,800</td><td>7 基本号</td><td class="num">1/204万</td><td class="num">3.31%</td><td>浮动，封顶 500 万</td></tr>
+      <tr><td><b>7星彩</b></td><td>体彩</td><td>6 位 0-9 + 1 位 0-14</td><td class="num">15,000,000</td><td>6+1 对位</td><td class="num">1/1500万</td><td class="num hl">8.15%</td><td>浮动，封顶 500 万</td></tr>
+      <tr><td><b>快乐8 选十</b></td><td>福彩</td><td>80 选 10（开 20）</td><td class="num">1.65 万亿</td><td>中 10</td><td class="num">≈1/1.6万亿</td><td class="num">11.05%</td><td>浮动，封顶 500 万</td></tr>
+      <tr><td><b>福彩3D</b></td><td>福彩</td><td>000–999</td><td class="num">1,000</td><td>单选全对</td><td class="num">1/1,000</td><td class="num">依玩法</td><td>1,040 元（固定）</td></tr>
+      <tr><td><b>排列3</b></td><td>体彩</td><td>000–999</td><td class="num">1,000</td><td>直选全对</td><td class="num">1/1,000</td><td class="num">依玩法</td><td>1,040 元（固定）</td></tr>
+      <tr><td><b>排列5</b></td><td>体彩</td><td>00000–99999</td><td class="num">100,000</td><td>5 位全对</td><td class="num">1/10万</td><td class="num">0.001%</td><td>100,000 元（固定）</td></tr>
+      <tr><td><b>传统足彩 14 场</b></td><td>体彩</td><td>14 场 × 3 选项</td><td class="num">4,782,969</td><td>14 场全中</td><td class="num">1/478万</td><td class="num">—</td><td>浮动，封顶 500 万</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>整体中奖率对比（每 100 注平均中奖注数）</h3>
+  <div class="bars">
+    <div class="bar-row"><span class="lb">7星彩</span><div class="bar-track"><div class="bar-fill green" style="width:31.5%"></div></div><span class="vl">8.15%</span></div>
+    <div class="bar-row"><span class="lb">双色球（常规）</span><div class="bar-track"><div class="bar-fill" style="width:25.9%"></div></div><span class="vl">6.71%</span></div>
+    <div class="bar-row"><span class="lb">超级大乐透</span><div class="bar-track"><div class="bar-fill blue" style="width:25.8%"></div></div><span class="vl">6.67%</span></div>
+    <div class="bar-row"><span class="lb">七乐彩</span><div class="bar-track"><div class="bar-fill" style="width:12.8%"></div></div><span class="vl">3.31%</span></div>
+    <div class="bar-row"><span class="lb">快乐8 选四</span><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><span class="vl">25.89%</span></div>
+    <div class="bar-row"><span class="lb">双色球（含福运奖）</span><div class="bar-track"><div class="bar-fill" style="width:45.0%"></div></div><span class="vl">11.66%*</span></div>
+  </div>
+  <p class="legend">条形长度以最高值 25.89%（快乐8 选四）为满刻度。* 组合数学精确值。媒体与部分官方通稿称福运奖使中奖率由 6.71% 升至约 <b>8.26%</b>，与按「3+0」组合数（877,500 注）计算得到的 11.66% 不一致，详见第 08 章存疑口径。</p>
+
+  <h3>机制差异：写进规则引擎的四个关键判断</h3>
+  <div class="grid2">
+    <div class="card"><h4>① 固定奖 vs 浮动奖</h4>
+      <p>固定奖（3D、排列、双色球三至六等奖、大乐透三至七等奖、快乐8 大部分）金额确定，但发行方必须<b>限号或限额赔付</b>；浮动奖（乐透一二等奖、足彩、竞彩单场）随销量与中奖注数波动，可能出现"一等奖不如二等奖"倒挂，因此规则普遍设<b>「高奖级不低于次奖级 2 倍」保底条款</b>。</p></div>
+    <div class="card"><h4>② 不兼中兼得</h4>
+      <p>几乎所有彩种通行：一注号码只兑付所中<b>最高奖级</b>。例如双色球中了 6+1，不再另兑 5+1 的三等奖。但复式票按拆成的每一注单式分别计奖，因此一张复式票可同时命中多个奖级、形成奖金叠加 —— 判定算法必须"先拆注、后逐注取最高奖级、再累加"。</p></div>
+    <div class="card"><h4>③ 单注封顶 vs 单期封顶</h4>
+      <p>旧体系只有单注封顶；2026 年起双色球、大乐透、快乐8 都追加了<b>单期总额封顶</b>。触发后单注奖金 = 封顶额 ÷ 实际中出注数，超出部分滚入奖池。这直接让亿元巨奖消失。</p></div>
+    <div class="card"><h4>④ 数学期望为负</h4>
+      <p>各彩种返奖率 50%–73%，即每投入 1 元长期期望回收 0.5–0.73 元。以 2 元双色球为例，数学期望约 0.98 元。<b>倍投只提升中奖后的金额，不改变中奖概率</b> —— 这是 App 理性购彩提示中最应传达的一条。</p></div>
+  </div>
+</section>
+
+<!-- ============ 7 App 设计 ============ -->
+<section id="s7">
+  <div class="sec-head"><span class="sec-num">07</span><h2>选号 App 设计指南</h2></div>
+  <p class="sec-sub">把研究成果落成可实现的架构：数据模型、规则引擎、算法、功能清单、避坑清单。</p>
+
+  <h3>7.1 功能架构（合规优先的分层）</h3>
+  <div class="grid3">
+    <div class="card"><h4><span class="tag fc">本地核心层</span></h4>
+      <ul style="margin-bottom:0">
+        <li>号码生成器（机选 / 加权 / 条件过滤）</li>
+        <li>复式、胆拖、定位复式组合展开</li>
+        <li>注数与金额计算</li>
+        <li>模拟中奖判定与奖金试算</li>
+        <li>号码收藏、守号、备注</li>
+      </ul>
+    </div>
+    <div class="card"><h4><span class="tag tc">信息展示层</span></h4>
+      <ul style="margin-bottom:0">
+        <li>开奖结果与历史查询</li>
+        <li>遗漏值 / 冷热 / 奇偶 / 和值统计</li>
+        <li>奖池余额与规则状态展示</li>
+        <li>开奖提醒、兑奖倒计时</li>
+        <li>规则版本说明与变更日志</li>
+      </ul>
+    </div>
+    <div class="card"><h4><span class="tag fl">合规隔离层</span></h4>
+      <ul style="margin-bottom:0">
+        <li>无任何支付 / 账户资金 / 订单</li>
+        <li>不生成可兑奖凭证</li>
+        <li>首启与关键页强制免责声明</li>
+        <li>未成年人限制与理性购彩提示</li>
+        <li>开奖数据仅从官方渠道同步</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>7.2 数据模型（已落地为 lottery-rules.json）</h3>
+  <p>随报告交付的 <code>lottery-rules.json</code> 是一个可直接被 App 读取的配置，核心结构如下：</p>
+  <pre><code>{
+  "meta": { "dataAsOf": "2026-11-29", "version": "2026.11", "importantChanges": [...] },
+  "compliance": { "internetSalesBanned": true, "appMustNot": [...], "taxRule": {...} },
+  "fundAllocation": { "byGame": { "双色球": { "prize": .51, ... } } },
+  "games": [
+    {
+      "id": "ssq", "name": "双色球", "issuer": "福彩", "category": "乐透型",
+      "status": "现行（2026-01-29 版规则，2026-02-01 起施行）",
+      "pricePerBet": 2,
+      "zones": [
+        { "key": "red",  "min": 1, "max": 33, "pick": 6, "color": "#d93025" },
+        { "key": "blue", "min": 1, "max": 16, "pick": 1, "color": "#1a73e8" }
+      ],
+      "drawDays": ["周二","周四","周日"],
+      "betTypes": ["单式","红球复式","蓝球复式","全复式","单式胆拖","复式胆拖","多倍投注"],
+      "multiplier": { "min": 2, "max": 99 }, "maxTicketAmount": 20000,
+      "totalCombinations": 17721088, "overallWinRate": 0.067095,
+      "prizeTiers": [
+        { "level": "一等奖", "condition": "6红+1蓝", "type": "floating",
+          "capPerBet": 10000000, "periodTotalCap": 100000000, "odds": 5.64e-8 },
+        { "level": "三等奖", "condition": "5红+1蓝", "type": "fixed", "amount": 3000 },
+        { "level": "福运奖", "condition": "3红+0蓝", "type": "fixed",
+          "amount": 5, "conditional": true }
+      ],
+      "specialRules": { "fuyunPrize": { "active": false, "...": "..." } }
+    }
+  ],
+  "engineHints": { "betCountFormulas": {...}, "dynamicParams": [...] }
+}</code></pre>
+  <div class="callout ok">
+    <div class="ic">✓</div>
+    <div class="bd"><b>设计要点：</b>① 每个彩种带 <code>status</code> / <code>effectiveFrom</code> 与期号区间，历史开奖用对应版本规则回算；② <code>zones</code> 统一描述号码区，双区彩种天然支持；③ 奖级用 <code>type: fixed | floating</code> 区分，<code>conditional</code> 标记条件奖级；④ 动态参数（奖池、销售额、中奖注数、派奖、限号）单独建模，不写死在奖级表里。</div>
+  </div>
+
+  <h3>7.3 核心算法</h3>
+  <h4>注数计算（组合数与展开）</h4>
+  <pre><code><span class="cmt">// 组合数：迭代乘法避免大数溢出</span>
+function C(n, k) {
+  if (k &lt; 0 || k &gt; n) return 0;
+  k = Math.min(k, n - k);
+  let r = 1;
+  for (let i = 1; i &lt;= k; i++) r = r * (n - k + i) / i;
+  return Math.round(r);
+}
+
+<span class="cmt">// 乐透复式注数 = 各区组合数之积</span>
+<span class="cmt">// 双色球 8红 + 3蓝 → C(8,6) * C(3,1) = 28 * 3 = 84 注 / 168 元</span>
+<span class="cmt">// 大乐透 6前 + 3后 → C(6,5) * C(3,2) = 6 * 3 = 18 注 / 36 元</span>
+<span class="cmt">// 快乐8 选五选8个号 → C(8,5) = 56 注 / 112 元</span>
+<span class="cmt">// 胆拖注数 = C(拖码数, 应抽个数 - 胆码数)：3胆5拖 = C(5,3) = 10 注</span>
+<span class="cmt">// 数字型定位复式 = 各位置选号数之积：7星彩每位2号 = 2^6 * 1 = 64 注</span>
+
+function betCount(zones) {
+  return zones.reduce((acc, z) =&gt; acc * C(z.selected.length, z.pick), 1);
+}
+function stake(betCount, price = 2, multiple = 1, append = false) {
+  return betCount * price * multiple * (append ? 1.5 : 1);
+}</code></pre>
+
+  <h4>中奖判定（先拆注 → 逐注取最高奖级 → 累加）</h4>
+  <pre><code><span class="cmt">// 关键：不兼中兼得。复式票必须展开成单式逐注判定。</span>
+function judge(bet, draw, game, ctx) {
+  const tiers = game.prizeTiers
+    .filter(t =&gt; !t.conditional || ctx.specialActive)   <span class="cmt">// 福运奖按奖池开关</span>
+    .sort((a, b) =&gt; b.priority - a.priority);           <span class="cmt">// 奖级从高到低</span>
+
+  for (const t of tiers) {
+    if (match(t.condition, bet, draw)) {
+      let amount = t.type === 'fixed'
+        ? (ctx.poolAboveThreshold &amp;&amp; t.amountAboveThreshold
+            ? t.amountAboveThreshold : t.amount)       <span class="cmt">// 大乐透 8 亿分档</span>
+        : estimateFloating(t, ctx);                    <span class="cmt">// 浮动奖：模拟估算</span>
+      return { level: t.level, amount, type: t.type };
+    }
+  }
+  return null;                                        <span class="cmt">// 未中奖</span>
+}
+
+<span class="cmt">// 浮动奖试算：单注 = min(奖级奖金池 / 中奖注数, 单注封顶)</span>
+<span class="cmt">// 若触发单期总额封顶：单注 = min(单注, 封顶额 / 实际中出注数)</span>
+<span class="cmt">// 保底规则：单注 &lt; 次奖级 2 倍时补足至 2 倍（不超封顶）</span>
+<span class="cmt">// 个税：按同一人同一期同一游戏合并一次收入；≤1万免税，&gt;1万全额 ×20%</span></code></pre>
+
+  <h3>7.4 功能模块清单（按优先级）</h3>
+  <div class="tw"><table>
+    <thead><tr><th>优先级</th><th>模块</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag fl">P0</span></td><td>规则配置中心</td><td>读取 lottery-rules.json，按期号选择规则版本；支持远程更新与变更日志</td></tr>
+      <tr><td><span class="tag fl">P0</span></td><td>选号器</td><td>机选 / 手动 / 条件过滤（奇偶比、大小比、和值区间、连号、重号、排除号）；结果可导出为纯文本号码</td></tr>
+      <tr><td><span class="tag fl">P0</span></td><td>复式胆拖与算注</td><td>实时显示注数、金额、倍数、追加；超单票限额时提示</td></tr>
+      <tr><td><span class="tag fl">P0</span></td><td>合规声明</td><td>首启弹窗 + 常驻页脚；所有"奖金"字样标注为模拟试算</td></tr>
+      <tr><td><span class="tag fc">P1</span></td><td>开奖结果与历史</td><td>官方渠道同步；按期号存储；支持验奖（本地比对，非兑奖）</td></tr>
+      <tr><td><span class="tag fc">P1</span></td><td>模拟中奖与奖金试算</td><td>明确标注"模拟"；浮动奖给区间而非确定值</td></tr>
+      <tr><td><span class="tag fc">P1</span></td><td>统计图表</td><td>遗漏、冷热、奇偶、和值、分布；统一标注"历史统计，不代表未来"</td></tr>
+      <tr><td><span class="tag gy">P2</span></td><td>提醒与守号</td><td>开奖提醒、60 天兑奖倒计时、号码收藏夹</td></tr>
+      <tr><td><span class="tag gy">P2</span></td><td>规则百科</td><td>彩种规则说明、语法化奖级表、2026 新规解读</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>7.5 开发避坑清单</h3>
+  <div class="grid2">
+    <div class="card"><h4>数据准确性</h4>
+      <ul style="margin-bottom:0">
+        <li>不要用旧规则表：网上大量资料仍是 2018/2020/2023 版</li>
+        <li>福运奖、大乐透 8 亿档、派奖活动都是<b>运行时开关</b></li>
+        <li>双色球一等奖在奖池 1–15 亿区间可达 1000 万，不是 500 万</li>
+        <li>快乐8「选九中九」是浮动 ≤25 万，不是固定 30 万</li>
+        <li>七乐彩兑奖期按 60 天，不是旧文本的 30 天</li>
+      </ul>
+    </div>
+    <div class="card"><h4>合规与产品</h4>
+      <ul style="margin-bottom:0">
+        <li>不接任何支付 SDK、不做账户余额、不生成"彩票"凭证</li>
+        <li>不出现"购彩、投注、下单、充值、提现"等功能词</li>
+        <li>不放"专家推荐/预测/内幕"入口，不做付费号码</li>
+        <li>App 商店审核可能被要求说明合规定位，提前准备说明</li>
+        <li>规则源注明官方出处与数据时点，设置"规则可能变更"提示</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout danger">
+    <div class="ic">⛔</div>
+    <div class="bd"><b>再次强调产品定位：</b>选号 App = 随机数生成 + 组合数学 + 信息展示工具。一旦跨越到交易、资金或兑付环节，即触碰"擅自利用互联网销售彩票"红线；一旦宣称可预测中奖，则易被认定为诈骗或虚假宣传。这两条是产品生死线，不是可权衡的功能取舍。</div>
+  </div>
+</section>
+
+<!-- ============ 8 附录 ============ -->
+<section id="s8">
+  <div class="sec-head"><span class="sec-num">08</span><h2>资料来源、存疑口径与免责声明</h2></div>
+  <p class="sec-sub">深度研究的价值之一，是标出哪些数据可信、哪些口径存在冲突。</p>
+
+  <h3>一手官方来源</h3>
+  <ul class="src-list">
+    <li>中国福彩网《中国福利彩票双色球游戏规则》（2026-01-29 版，cwl.gov.cn/c/2026/01/29/417937.shtml）</li>
+    <li>中国福彩网《中国福利彩票快乐8游戏规则》（2025-12-29 版）</li>
+    <li>中国福彩网《全国联合销售30选7电脑福利彩票游戏规则》（2021-11 版，含 2024-09-01 修正注释）</li>
+    <li>中国福彩网《中国福利彩票"3D"游戏规则》及 3D 玩法奖金表</li>
+    <li>中国体彩网《中国体育彩票超级大乐透游戏规则》及大乐透奖金对照表（lottery.gov.cn/dlt/）</li>
+    <li>中国体彩网《中国体育彩票7星彩游戏规则》（2020-09-27）、《排列3游戏规则》、《排列5游戏规则》</li>
+    <li>竞彩网 sporttery.cn 竞彩篮球/足球游戏方法与帮助中心</li>
+    <li>国家体彩中心《关于变更中国体育彩票超级大乐透游戏规则的公告》（财综〔2025〕51号）</li>
+    <li>财政部等 12 部门公告 2018 年第 105 号（gov.cn）</li>
+    <li>财政部/税务总局/民政部/体育总局《关于彩票兑奖与适用税法有关口径的公告》（2024-09-01 施行）</li>
+    <li>民政部《规范立信 践行责任理念 擦亮公益品牌》（2025 年度责任彩票工作报告）</li>
+    <li>《财政部关于废止彩票游戏规则部分条款的意见》（财综〔2024〕34号）</li>
+  </ul>
+
+  <h3>需要留意的口径冲突（本报告已标注）</h3>
+  <div class="tw"><table>
+    <thead><tr><th>问题</th><th>冲突口径</th><th>本报告处理</th></tr></thead>
+    <tbody>
+      <tr><td>福运奖中奖率</td><td>官方通稿/媒体称由 6.71% 升至约 <b>8.26%</b>；按「3+0」组合数（877,500 注）精确计算应为 <b>11.66%</b></td><td>报告采用组合数学精确值并标注差异；建议 App 以官方开奖公告的实际中奖注数校准，不把 8.26% 写死</td></tr>
+      <tr><td>双色球特别规定启动门槛</td><td>部分媒体写"奖池<b>超过</b>15 亿元"</td><td>按规则正文「高于或等于 15 亿元（含）」</td></tr>
+      <tr><td>7星彩奖池倒置门槛</td><td>存在 8,000 万元与 3 亿元两种说法</td><td>未采信具体数值，标注须以中国体彩网最新公告为准</td></tr>
+      <tr><td>七乐彩兑奖期</td><td>规则正文 30 天 vs 页面注释 60 天</td><td>统一按《彩票管理条例》60 个自然日</td></tr>
+      <tr><td>双色球/大乐透开奖时刻</td><td>不同来源有 21:15 / 21:25 / 21:30</td><td>报告用"约 21:15–21:30"，App 应显示官方公告的停售时间而非硬编码开奖时刻</td></tr>
+      <tr><td>各省 3D 派奖奖金</td><td>单选 1040 / 1400 / 1500 元等多值并存</td><td>基准值 1040 元，派奖参数做成省级可覆盖配置</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>交付物</h3>
+  <div class="grid2">
+    <div class="card"><h4>中国彩票体系深度研究报告.html</h4>
+      <p class="small" style="margin:0">本文件。含 8 章、20+ 张规则表、精确概率、合规红线、App 架构与算法示例。</p></div>
+    <div class="card"><h4>lottery-rules.json</h4>
+      <p class="small" style="margin:0">结构化规则配置：13 类彩种的号码结构、奖级奖金、开奖日历、投注限制、资金分配、合规约束与引擎提示，可直接作为 App 数据源。</p></div>
+  </div>
+
+  <hr class="soft">
+  <div class="callout warn">
+    <div class="ic">!</div>
+    <div class="bd"><b>免责声明：</b>本报告为规则与机制的研究整理，不构成任何投注建议，也不是法律意见。彩票各彩种返奖率普遍在 50%–73% 之间，数学期望为负，属娱乐消费而非投资。开奖完全随机，不存在可预测中奖的方法。规则可能随时调整，产品上线前务必以中国福彩网、中国体彩网及财政部最新公告复核。购彩请理性、量力而行，并警惕"预测软件""内部号码""网络售彩"等骗局。</div>
+  </div>
+</section>
+
+<div class="foot">
+  <p>中国福利彩票 · 体育彩票体系深度研究报告 ｜ 数据时点 2026-11-29 ｜ 面向选号类 App 的规则研究与合规设计</p>
+  <p>规则以 <a href="https://www.cwl.gov.cn">中国福彩网</a> · <a href="https://www.lottery.gov.cn">中国体彩网</a> · <a href="https://www.gov.cn">中国政府网</a> 官方公告为准。</p>
+</div>
+
+</div>
+</body>
+</html>
