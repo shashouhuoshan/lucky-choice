@@ -63,9 +63,9 @@ export function passesFilters(byZone: Record<string, number[]>, f: Filters, zone
   return true;
 }
 
-function weightedPick(pool: number[], k: number, preferred: readonly number[]): number[] {
+function weightedPick(pool: number[], k: number, weightOf: (n: number) => number): number[] {
   const items = [...pool];
-  const weights = items.map((n) => (preferred.includes(n) ? PREFERRED_WEIGHT : 1));
+  const weights = items.map((n) => Math.max(0, weightOf(n)));
   const result: number[] = [];
   for (let i = 0; i < k && items.length > 0; i++) {
     const total = weights.reduce((a, b) => a + b, 0);
@@ -82,6 +82,11 @@ function weightedPick(pool: number[], k: number, preferred: readonly number[]): 
   return result.sort((a, b) => a - b);
 }
 
+/** Weight of a number: history-strategy weight × preferred-number weight. */
+function zoneWeightFn(zoneKey: string, preferred: readonly number[], weights?: Record<string, Map<number, number>>): (n: number) => number {
+  return (n) => (weights?.[zoneKey]?.get(n) ?? 1) * (preferred.includes(n) ? PREFERRED_WEIGHT : 1);
+}
+
 /** Zone selections as plain number lists, for filter checks. */
 export const zoneNumbers = (zones: Selection['zones']) => Object.fromEntries(Object.entries(zones).map(([k, v]) => [k, v.drag]));
 
@@ -93,6 +98,8 @@ export interface GenerateOptions {
   latestDraw?: Record<string, number[]>;
   /** Positions the user chose for 1D / 2D. */
   fixedPositions?: number[];
+  /** Per-zone weights from a history strategy; multiplied with the preferred-number weight. */
+  weights?: Record<string, Map<number, number>>;
 }
 
 /** Draws one candidate ticket for the mode. It does not apply filters. */
@@ -110,12 +117,13 @@ export function randomCandidate(gameId: GameId, modeId: string, kl8Pick: number,
       if (rule?.banks) {
         const [bMin, bMax] = rule.banks;
         const bankCount = randomInt(bMin, Math.min(bMax, pool.length));
-        const banks = weightedPick(pool, bankCount, preferred);
+        const weightOf = zoneWeightFn(zone.key, preferred, opts.weights);
+        const banks = weightedPick(pool, bankCount, weightOf);
         const rest = pool.filter((n) => !banks.includes(n));
         const pick = zone.pick ?? kl8Pick;
         const dragMin = Math.max(pick - bankCount, rule.min - bankCount);
         const dragMax = Math.min(Number.isFinite(rule.max) ? rule.max - bankCount : dragMin + 2, dragMin + 2);
-        const drag = weightedPick(rest, Math.max(dragMin, randomInt(dragMin, Math.max(dragMin, dragMax))), preferred.filter((n) => !banks.includes(n)));
+        const drag = weightedPick(rest, Math.max(dragMin, randomInt(dragMin, Math.max(dragMin, dragMax))), weightOf);
         sel.zones[zone.key] = { banks, drag };
         continue;
       }
@@ -123,7 +131,7 @@ export function randomCandidate(gameId: GameId, modeId: string, kl8Pick: number,
       const min = rule?.min ?? zone.pick ?? kl8Pick;
       const max = rule?.max !== undefined && Number.isFinite(rule.max) ? rule.max : min + 2;
       const total = Math.max(min, randomInt(min, Math.min(max, min + 2)));
-      sel.zones[zone.key] = { banks: [], drag: weightedPick(pool, total, preferred) };
+      sel.zones[zone.key] = { banks: [], drag: weightedPick(pool, total, zoneWeightFn(zone.key, preferred, opts.weights)) };
     }
     return sel;
   }

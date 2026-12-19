@@ -5,6 +5,7 @@ import { amountOf, betCount, limitWarning, validateSelection, type Selection } f
 import { MAX_ATTEMPTS, filterZone, generateTickets, type Range } from '../engine/generate';
 import { fmt, isEmptySelection, modeLabel, selectionText, ticketLine, validTickets } from '../engine/format';
 import { listDraws } from '../storage/draws';
+import { STRATEGIES, STRATEGY_GAMES, strategyWeights, type Strategy } from '../engine/strategies';
 import { newPickSet, type PickSet } from '../storage/pickset';
 import { DigitBoard, LottoBoard, type Marking } from '../components/Boards';
 import { GameTabs, PageTitle, type Page } from '../components/Common';
@@ -56,6 +57,8 @@ export function Picker({ pick, setPick, go }: PickerProps) {
   const [count, setCount] = useState(5);
   const [showFilters, setShowFilters] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [strategy, setStrategy] = useState<Strategy>('uniform');
+  const [lookback, setLookback] = useState(30);
 
   const game = gameById(pick.gameId);
   const modes = modesFor(game, pick.kl8Pick);
@@ -66,7 +69,8 @@ export function Picker({ pick, setPick, go }: PickerProps) {
   const bets = valid.reduce((s, t) => s + betCount(t), 0);
   const amount = valid.reduce((s, t) => s + amountOf(t), 0);
   const warnings = [...new Set(pick.tickets.flatMap((t) => (isEmptySelection(t) ? [] : [limitWarning(t)]).filter((w): w is string => w !== null)))];
-  const latest = listDraws(game.id).at(-1);
+  const history = STRATEGY_GAMES.includes(game.id) ? listDraws(game.id) : [];
+  const latest = history.at(-1);
   const latestDraw = latest?.zones;
 
   const updateManual = (next: Selection) => setPick({ ...pick, tickets: [next, ...pick.tickets.slice(1)] });
@@ -97,6 +101,7 @@ export function Picker({ pick, setPick, go }: PickerProps) {
       filters,
       latestDraw,
       fixedPositions: manual.fixedPositions,
+      ...(strategy !== 'uniform' && history.length > 0 ? { weights: strategyWeights(game.id, { strategy, draws: history, lookback }) } : {}),
     });
     if (!result) {
       setNotice(`条件过严，未找到符合条件的号码，请放宽条件（已尝试 ${MAX_ATTEMPTS.toLocaleString('zh-CN')} 次）。`);
@@ -206,6 +211,24 @@ export function Picker({ pick, setPick, go }: PickerProps) {
               <button type="button" className="btn primary" onClick={() => generate(false)}>
                 机选
               </button>
+              {STRATEGY_GAMES.includes(game.id) && (
+                <label>
+                  机选方式
+                  <select value={strategy} onChange={(e) => setStrategy(e.target.value as Strategy)} disabled={history.length === 0}>
+                    {STRATEGIES.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {STRATEGY_GAMES.includes(game.id) && strategy !== 'uniform' && (
+                <label>
+                  统计最近
+                  <input type="number" className="num" min={1} max={Math.max(1, history.length)} value={Math.min(lookback, Math.max(1, history.length))} onChange={(e) => setLookback(Math.max(1, Number(e.target.value) || 1))} /> 期
+                </label>
+              )}
               {hasFilters && (
                 <button type="button" className="btn" onClick={() => generate(true)}>
                   加权机选
@@ -244,6 +267,12 @@ export function Picker({ pick, setPick, go }: PickerProps) {
                 <p className="hint">排除号码：切换上方“排除号码”后点击号码板上的号码。</p>
               </div>
             )}
+            {STRATEGY_GAMES.includes(game.id) && strategy !== 'uniform' && (
+              <p className="hint">
+                {STRATEGIES.find((s) => s.id === strategy)?.hint}统计来自已录入的 {history.length} 期开奖。开奖各期相互独立，机选方式只改变号码的入选概率，不改变中奖概率。可在“统计”页用历史回测比较各种方式。
+              </p>
+            )}
+            {STRATEGY_GAMES.includes(game.id) && history.length === 0 && <p className="hint">录入或抓取{game.name}的开奖记录后，可以按历史统计偏好机选。</p>}
             {notice && (
               <p className="notice" role="status">
                 {notice}

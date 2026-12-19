@@ -3,6 +3,10 @@ import { gameById, type GameId } from '../rules/games';
 import { listDraws } from '../storage/draws';
 import { distributionStats, hotCold, oddEvenStats, omissionStats, statsShape, sumStats } from '../stats/stats';
 import { BarChart } from '../components/BarChart';
+import { backtest, type BacktestResult } from '../engine/backtest';
+import { STRATEGIES } from '../engine/strategies';
+import { fmt } from '../engine/format';
+import { SIMULATED_LABEL } from '../compliance/text';
 import { GameTabs, PageTitle, StatsBadge } from '../components/Common';
 
 interface StatisticsProps {
@@ -13,6 +17,8 @@ interface StatisticsProps {
 
 export function Statistics({ gameId, setGameId, drawsTick }: StatisticsProps) {
   const [n, setN] = useState(30);
+  const [perDraw, setPerDraw] = useState(50);
+  const [bt, setBt] = useState<BacktestResult | null>(null);
   void drawsTick;
   const game = gameById(gameId);
   const draws = listDraws(gameId);
@@ -95,6 +101,60 @@ export function Statistics({ gameId, setGameId, drawsTick }: StatisticsProps) {
               </table>
             </div>
           </section>
+          {(gameId === 'ssq' || gameId === 'dlt') && (
+            <section className="panel">
+              <h2>
+                选号方式回测 <StatsBadge />
+              </h2>
+              <p className="muted">
+                对已录入的每一期开奖，各种机选方式只用该期之前的开奖统计来选号，再与该期结果比对。回测只描述过去；各期开奖相互独立，回测结果不代表未来，也不表示某种方式更容易中奖。
+              </p>
+              <div className="row">
+                <label>
+                  每期模拟
+                  <input type="number" className="num" min={1} max={200} value={perDraw} onChange={(e) => setPerDraw(Math.max(1, Math.min(200, Math.floor(Number(e.target.value) || 1))))} /> 注单式
+                </label>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => setBt(backtest(gameId, draws, STRATEGIES.map((s) => s.id), perDraw, Math.min(n, draws.length)))}
+                >
+                  开始回测
+                </button>
+              </div>
+              {bt && (
+                <>
+                  <table className="table">
+                    <thead>
+                      <tr>
+                        <th>机选方式</th>
+                        <th className="num">模拟注数</th>
+                        <th className="num">中奖注数</th>
+                        <th className="num">中奖比例</th>
+                        <th>各奖级注数</th>
+                        <th className="num">固定奖合计（{SIMULATED_LABEL}）</th>
+                      </tr>
+                    </thead>
+                      <tbody>
+                        {bt.rows.map((r) => (
+                          <tr key={r.strategy}>
+                            <td>{r.label}</td>
+                            <td className="num">{fmt(r.tickets)}</td>
+                            <td className="num">{fmt(r.winning)}</td>
+                            <td className="num">{r.tickets ? ((r.winning / r.tickets) * 100).toFixed(2) : '0.00'}%</td>
+                            <td>{r.tiers.length ? r.tiers.map((t) => `${t.level} ${t.count}`).join('，') : '—'}</td>
+                            <td className="num">{fmt(r.fixedPrize)} 元{r.floatingWins ? `（另有浮动奖 ${r.floatingWins} 注）` : ''}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  <p className="muted small">
+                    共回测 {bt.draws} 期（另有 {bt.warmup} 期仅用于统计）。号码为随机生成，每次回测的数字会有小幅差异。
+                  </p>
+                </>
+              )}
+            </section>
+          )}
           <p className="muted small">以上均为历史统计，不代表未来。</p>
         </>
       )}
